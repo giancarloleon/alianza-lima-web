@@ -1,10 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ANIO_ACTUAL, FOKKER, HITOS, POTRILLOS } from '../datos/club';
+import { ANIO_ACTUAL, FOKKER, HITOS, PARQUE_MEMORIA, POTRILLOS, ULTIMO_ONCE } from '../datos/club';
 import FotoConRespaldo from '../componentes/FotoConRespaldo';
+import FondoParqueMemoria from './FondoParqueMemoria';
+import MatuteVelas from './MatuteVelas';
+import MonumentoPotrillos from './MonumentoPotrillos';
 
 // Página de homenaje a los Potrillos del 87.
 // Tono sobrio: blanco y negro, sin sonido de tribuna ni celebraciones.
@@ -13,37 +17,6 @@ import FotoConRespaldo from '../componentes/FotoConRespaldo';
 const HITO = HITOS.find((h) => h.id === 'fokker')!;
 const ANIOS = ANIO_ACTUAL - FOKKER.anio;
 const CLAVE_VELA = 'alianza-vela-encendida';
-
-/* ---------- Llama de vela (CSS + motion) ---------- */
-function Llama({ encendida, grande = false }: { encendida: boolean; grande?: boolean }) {
-  const reducir = useReducedMotion();
-  const w = grande ? 'w-5' : 'w-2.5';
-  const h = grande ? 'h-9' : 'h-4';
-  return (
-    <span aria-hidden className={`relative inline-flex flex-col items-center ${grande ? 'h-28' : 'h-10'}`}>
-      <AnimatePresence>
-        {encendida && (
-          <motion.span
-            initial={{ opacity: 0, scale: 0.2, y: 6 }}
-            animate={
-              reducir
-                ? { opacity: 1, scale: 1, y: 0 }
-                : { opacity: [0.85, 1, 0.9, 1], scale: [1, 1.08, 0.96, 1], y: 0 }
-            }
-            exit={{ opacity: 0, scale: 0.3 }}
-            transition={reducir ? { duration: 0.3 } : { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-            className={`${w} ${h} origin-bottom rounded-[50%_50%_45%_45%/60%_60%_40%_40%] bg-gradient-to-t from-amber-500 via-amber-200 to-white shadow-[0_0_24px_8px_rgba(251,191,36,0.45)]`}
-          />
-        )}
-      </AnimatePresence>
-      {!encendida && <span className={`${h}`} />}
-      <span className={`${grande ? 'h-1.5 w-0.5' : 'h-1 w-px'} bg-neutral-500`} />
-      <span
-        className={`${grande ? 'h-16 w-8' : 'h-4 w-3'} rounded-sm bg-gradient-to-b from-neutral-100 to-neutral-300`}
-      />
-    </span>
-  );
-}
 
 /* ---------- Minuto de silencio ---------- */
 function MinutoSilencio({ abierto, onCerrar }: { abierto: boolean; onCerrar: () => void }) {
@@ -186,15 +159,18 @@ export default function HomenajeFokker() {
         aria-labelledby="fokker-titulo"
         className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pb-20 pt-40 text-center"
       >
+        {/* Fondo: la cruz de luz del Parque de la Memoria Blanquiazul */}
+        <FondoParqueMemoria className="pointer-events-none absolute inset-0 h-full w-full opacity-80" />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.08),transparent_60%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.3),transparent_60%)]"
         />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black to-transparent" />
         {/* Crespón negro */}
         <motion.svg
           aria-hidden
           viewBox="0 0 120 140"
-          className="mb-8 h-24 w-20 text-white/80"
+          className="relative mb-8 h-24 w-20 text-white/80"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.4 }}
@@ -212,7 +188,7 @@ export default function HomenajeFokker() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1.2, delay: 0.3 }}
-          className="font-display text-lg uppercase tracking-[0.5em] text-neutral-400"
+          className="relative font-display text-lg uppercase tracking-[0.5em] text-neutral-300"
         >
           {FOKKER.fecha}
         </motion.p>
@@ -221,7 +197,7 @@ export default function HomenajeFokker() {
           initial={{ opacity: 0, letterSpacing: '0.3em', filter: 'blur(8px)' }}
           animate={{ opacity: 1, letterSpacing: '0.02em', filter: 'blur(0px)' }}
           transition={{ duration: 2, delay: 0.5 }}
-          className="mt-4 font-display text-6xl font-extrabold uppercase leading-none md:text-9xl"
+          className="relative mt-4 font-display text-6xl font-extrabold uppercase leading-none [text-shadow:0_4px_40px_rgba(0,0,0,0.9)] md:text-9xl"
         >
           Los Potrillos
         </motion.h1>
@@ -229,7 +205,7 @@ export default function HomenajeFokker() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, delay: 1.4 }}
-          className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-300"
+          className="relative mt-6 max-w-xl text-lg leading-relaxed text-neutral-200 [text-shadow:0_2px_16px_rgba(0,0,0,0.9)]"
         >
           A {ANIOS} años de la tragedia, Alianza Lima y su hinchada recuerdan a quienes partieron
           cuando el equipo era líder del campeonato.
@@ -240,7 +216,7 @@ export default function HomenajeFokker() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2 }}
-            className="mt-8 rounded-full border border-white/15 px-5 py-2 text-sm text-neutral-400"
+            className="relative mt-8 rounded-full border border-white/15 bg-black/50 px-5 py-2 text-sm text-neutral-300 backdrop-blur-sm"
           >
             {diasAniversario === 0
               ? `Hoy se cumplen ${ANIOS} años`
@@ -252,7 +228,7 @@ export default function HomenajeFokker() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 2.2 }}
-          className="mt-10 flex flex-wrap justify-center gap-3"
+          className="relative mt-10 flex flex-wrap justify-center gap-3"
         >
           <a
             href="#los-16"
@@ -263,7 +239,7 @@ export default function HomenajeFokker() {
           <button
             type="button"
             onClick={() => setSilencio(true)}
-            className="rounded-full border border-white/30 px-6 py-3 font-bold text-white transition-colors hover:border-white"
+            className="rounded-full border border-white/30 bg-black/40 px-6 py-3 font-bold text-white backdrop-blur-sm transition-colors hover:border-white"
           >
             Guardar un minuto de silencio
           </button>
@@ -371,55 +347,166 @@ export default function HomenajeFokker() {
         </div>
       </section>
 
-      {/* ---------------- VELA ---------------- */}
+      {/* ---------------- VELA: 11 velas en Matute ---------------- */}
       <section
         aria-labelledby="vela-titulo"
-        className="relative overflow-hidden border-t border-white/10 px-6 py-24 text-center md:py-32"
+        className="relative overflow-hidden border-t border-white/10 px-6 py-24 md:py-32"
       >
         <div
           aria-hidden
           className={`pointer-events-none absolute inset-0 transition-opacity duration-[2000ms] ${
             encendida ? 'opacity-100' : 'opacity-0'
-          } bg-[radial-gradient(circle_at_50%_45%,rgba(251,191,36,0.16),transparent_55%)]`}
+          } bg-[radial-gradient(circle_at_70%_50%,rgba(251,191,36,0.14),transparent_55%)]`}
         />
-        <h2 id="vela-titulo" className="relative font-display text-4xl font-extrabold uppercase md:text-5xl">
-          Enciende una vela
-        </h2>
-        <div className="relative mx-auto my-10 flex justify-center">
-          <Llama encendida={encendida} grande />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1fr_minmax(0,24rem)]">
+          <div className="text-center lg:text-left">
+            <p className="mb-3 text-sm uppercase tracking-[0.3em] text-neutral-500">Una vela por cada uno</p>
+            <h2 id="vela-titulo" className="font-display text-4xl font-extrabold uppercase md:text-6xl">
+              Enciende una vela
+            </h2>
+            <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-neutral-300 lg:mx-0">
+              Matute de noche y {ULTIMO_ONCE.length} velas sobre el césped, en el lugar que ocupó cada
+              uno en su último partido. Enciéndelas y vuelven a salir a la cancha.
+            </p>
+            <button
+              type="button"
+              onClick={encender}
+              disabled={encendida}
+              className="mt-10 rounded-full bg-white px-8 py-3.5 font-bold text-black transition-all hover:bg-neutral-200 disabled:cursor-default disabled:bg-transparent disabled:text-amber-200 disabled:ring-1 disabled:ring-amber-200/40"
+            >
+              {encendida ? 'Tus velas están encendidas' : 'Encender las velas'}
+            </button>
+            <p aria-live="polite" className="mt-6 text-neutral-400">
+              {total !== null &&
+                `${total.toLocaleString('es-PE')} ${total === 1 ? 'vela encendida' : 'velas encendidas'} por la hinchada`}
+            </p>
+          </div>
+          <MatuteVelas encendida={encendida} />
         </div>
-        <button
-          type="button"
-          onClick={encender}
-          disabled={encendida}
-          className="relative rounded-full bg-white px-8 py-3.5 font-bold text-black transition-all hover:bg-neutral-200 disabled:cursor-default disabled:bg-transparent disabled:text-amber-200 disabled:ring-1 disabled:ring-amber-200/40"
-        >
-          {encendida ? 'Tu vela está encendida' : 'Encender mi vela'}
-        </button>
-        <p aria-live="polite" className="relative mt-6 text-neutral-400">
-          {total !== null &&
-            `${total.toLocaleString('es-PE')} ${total === 1 ? 'vela encendida' : 'velas encendidas'} por la hinchada`}
-        </p>
       </section>
 
-      {/* ---------------- HERMANDAD ---------------- */}
-      <section aria-labelledby="hermandad-titulo" className="border-t border-white/10 px-6 py-20 md:py-28">
-        <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-2">
-          <div>
-            <p className="mb-3 text-sm uppercase tracking-[0.3em] text-neutral-500">El renacer</p>
-            <h2 id="hermandad-titulo" className="font-display text-4xl font-extrabold uppercase leading-none md:text-5xl">
-              Una hermandad que nació del dolor
+      {/* ---------------- LUGARES DE MEMORIA ---------------- */}
+      <section aria-labelledby="lugares-titulo" className="border-t border-white/10 px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-14 text-center">
+            <p className="mb-3 text-sm uppercase tracking-[0.3em] text-neutral-500">Para visitarlos</p>
+            <h2 id="lugares-titulo" className="font-display text-4xl font-extrabold uppercase md:text-6xl">
+              Lugares de memoria
             </h2>
           </div>
-          <p className="text-lg leading-relaxed text-neutral-300">{HITO.detalle[2].replace(/^El renacer: /, '')}</p>
+
+          <div className="grid items-center gap-12 md:grid-cols-2">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 0.9 }}
+            >
+              <MonumentoPotrillos className="h-auto w-full" />
+            </motion.div>
+            <div>
+              <h3 className="font-display text-3xl font-bold uppercase">Monumento a los Potrillos</h3>
+              <p className="mt-4 text-lg leading-relaxed text-neutral-300">
+                Un relieve dorado devuelve al plantel a su foto de equipo: de pie y agachados, como antes de
+                cada partido. Lo coronan un balón y dos copas, sobre una base de mosaico donde la hinchada
+                deja flores cada 8 de diciembre.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-20 grid items-center gap-12 md:grid-cols-2">
+            <div className="md:order-2">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-black">
+                <FondoParqueMemoria className="absolute inset-0 h-full w-full" />
+              </div>
+            </div>
+            <div className="md:order-1">
+              <h3 className="font-display text-3xl font-bold uppercase">{PARQUE_MEMORIA.nombre}</h3>
+              <p className="mt-2 text-sm uppercase tracking-widest text-neutral-500">
+                {PARQUE_MEMORIA.lugar} · Inaugurado el {PARQUE_MEMORIA.inauguracion}
+              </p>
+              <p className="mt-4 text-lg leading-relaxed text-neutral-300">{PARQUE_MEMORIA.descripcion}</p>
+            </div>
+          </div>
         </div>
-        <div className="mt-16 text-center">
-          <Link
-            href="/leyendas?epoca=potrillos"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-400 underline-offset-4 hover:text-white hover:underline"
-          >
-            Ver a los Potrillos en la galería de leyendas →
-          </Link>
+      </section>
+
+      {/* ---------------- HERMANDAD (Colo-Colo) ---------------- */}
+      <section
+        aria-labelledby="hermandad-titulo"
+        className="relative overflow-hidden border-t border-white/10 px-6 py-20 md:py-28"
+      >
+        {/* Fondo: mural «Un solo corazón», en blanco y negro para mantener el tono de la página */}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          initial={reducir ? false : { scale: 1.08, opacity: 0 }}
+          whileInView={{ scale: 1, opacity: 1 }}
+          viewport={{ once: true, margin: '-120px' }}
+          transition={{ duration: 2.2, ease: 'easeOut' }}
+        >
+          <Image
+            src="/fokker/mural-un-solo-corazon.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-center opacity-45 contrast-125 grayscale"
+          />
+        </motion.div>
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black via-black/30 to-black" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/40 to-black/60" />
+
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[1fr_auto]">
+          <div className="max-w-xl">
+            <p className="mb-3 text-sm uppercase tracking-[0.3em] text-neutral-400">El renacer</p>
+            <h2
+              id="hermandad-titulo"
+              className="font-display text-4xl font-extrabold uppercase leading-none [text-shadow:0_4px_30px_rgba(0,0,0,0.9)] md:text-6xl"
+            >
+              Una hermandad que nació del dolor
+            </h2>
+            <p className="mt-6 text-lg leading-relaxed text-neutral-200 [text-shadow:0_2px_14px_rgba(0,0,0,0.9)]">
+              {HITO.detalle[2].replace(/^El renacer: /, '')}
+            </p>
+            <p className="mt-6 font-display text-2xl uppercase tracking-[0.2em] text-white/80">
+              1987 – ∞ · Un solo corazón
+            </p>
+            <Link
+              href="/leyendas?epoca=potrillos"
+              className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-neutral-300 underline-offset-4 hover:text-white hover:underline"
+            >
+              Ver a los Potrillos en la galería de leyendas →
+            </Link>
+          </div>
+
+          {/* Banderín histórico, colgado de un clavo */}
+          <figure className="mx-auto flex flex-col items-center">
+            <motion.div
+              className="relative w-56 origin-top md:w-64"
+              initial={reducir ? false : { rotate: -4 }}
+              animate={reducir ? undefined : { rotate: [-1.6, 1.6, -1.6] }}
+              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              {/* Clavo y cordón: el banderín gira desde el clavo */}
+              <svg aria-hidden viewBox="0 0 100 14" preserveAspectRatio="none" className="block h-12 w-full overflow-visible">
+                <path d="M50 1.5 L9 14 M50 1.5 L93 14" fill="none" stroke="#d6d0c0" strokeWidth="0.7" vectorEffect="non-scaling-stroke" />
+              </svg>
+              <span aria-hidden className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-neutral-200 to-neutral-600 shadow-[0_2px_6px_rgba(0,0,0,0.8)]" />
+              <div className="relative -mt-1 aspect-[748/1000] drop-shadow-[0_24px_30px_rgba(0,0,0,0.85)]">
+                <Image
+                  src="/fokker/banderin-colo-colo.webp"
+                  alt="Banderín histórico «Club Alianza Lima y Club Colo Colo · Un solo corazón», abril de 1997, con los escudos de ambos clubes"
+                  fill
+                  sizes="256px"
+                  className="object-contain"
+                />
+              </div>
+            </motion.div>
+            <figcaption className="mt-5 max-w-[16rem] text-center text-xs leading-relaxed text-neutral-400">
+              Banderín «Un solo corazón», abril de 1997.
+              <span className="block text-neutral-600">Foto: El Comercio</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 

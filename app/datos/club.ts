@@ -439,3 +439,37 @@ export const POTRILLOS: { clave: string; nombre: string }[] = [
   { clave: 'tomassini', nombre: 'Alfredo Tomassini' },
   { clave: 'watson', nombre: 'Johnny Watson' },
 ];
+
+/* ---------------------------------------------------------------------
+   ÚLTIMO ONCE: Deportivo Pucallpa 0–1 Alianza Lima (8/12/1987), gol de
+   Carlos Bustamante. Titulares según La República (08/12/2021) y el blog
+   «Una pasión, un sentimiento» (2012); Historial Blanquiazul difiere
+   (Watson y León en lugar de Cavero y Reyes). Watson entró por Cavero.
+   Ninguna fuente publica el sistema: el 4-4-2 en rombo se arma con los
+   roles descritos (laterales Sussoni y Peña, centrales Farfán y Reyes,
+   contención Chamochumbi, recuperación Casanova, «el 10» Bustamante).
+   Si el club confirma otro dibujo, basta con mover `u` y `v`.
+   u: 0 (izquierda) → 1 (derecha) · v: 0 (arco propio) → 1 (arco rival)
+   --------------------------------------------------------------------- */
+export const ULTIMO_ONCE: { clave: string; apellido: string; u: number; v: number }[] = [
+  { clave: 'gonzalez-ganoza', apellido: 'Gonzales Ganoza', u: 0.5, v: 0.05 },
+  { clave: 'pena', apellido: 'Peña', u: 0.14, v: 0.27 },
+  { clave: 'farfan', apellido: 'Farfán', u: 0.38, v: 0.22 },
+  { clave: 'reyes', apellido: 'Reyes', u: 0.62, v: 0.22 },
+  { clave: 'sussoni', apellido: 'Sussoni', u: 0.86, v: 0.27 },
+  { clave: 'chamochumbi', apellido: 'Chamochumbi', u: 0.5, v: 0.4 },
+  { clave: 'casanova', apellido: 'Casanova', u: 0.24, v: 0.52 },
+  { clave: 'escobar', apellido: 'Escobar', u: 0.76, v: 0.52 },
+  { clave: 'bustamante', apellido: 'Bustamante', u: 0.5, v: 0.63 },
+  { clave: 'cavero', apellido: 'Cavero', u: 0.34, v: 0.8 },
+  { clave: 'tomassini', apellido: 'Tomassini', u: 0.66, v: 0.8 },
+];
+
+/** Lugares de memoria. Fuentes: Correo / Perú21 / Líbero (inauguración del 8/12/2022). */
+export const PARQUE_MEMORIA = {
+  nombre: 'Parque de la Memoria Blanquiazul',
+  lugar: 'Ventanilla, Callao',
+  inauguracion: '8 de diciembre de 2022',
+  descripcion:
+    'Frente al mar donde cayó el Fokker, dos bloques de concreto dejan entre ellos una cruz de luz. En uno, el escudo y los nombres; en el otro, el año que nunca se olvida.',
+} as const;
