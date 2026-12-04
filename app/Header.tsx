@@ -14,6 +14,7 @@ export const SECCIONES: ItemNav[] = [
   { id: 'palmarés', texto: 'Palmarés', tipo: 'ancla' },
   { id: 'estadio', texto: 'Estadio', tipo: 'ancla' },
   { id: 'elescudo', texto: 'Escudo', tipo: 'ancla' },
+  { id: 'barrio', texto: 'El Barrio', tipo: 'pagina' },
   { id: 'murales', texto: 'Paseo 3D', tipo: 'pagina' },
   { id: 'leyendas', texto: 'Leyendas', tipo: 'pagina' },
   { id: 'fokker', texto: "Potrillos '87", tipo: 'pagina' },

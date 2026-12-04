@@ -10,6 +10,7 @@ const enlaces = [
   { href: '/#palmarés', texto: 'Palmarés' },
   { href: '/#estadio', texto: 'Estadio' },
   { href: '/#elescudo', texto: 'El Escudo' },
+  { href: '/barrio', texto: 'El Barrio de Matute' },
   { href: '/murales', texto: 'Paseo 3D por Matute' },
   { href: '/leyendas', texto: 'Las leyendas' },
   { href: '/fokker', texto: "Homenaje a los Potrillos '87" },
