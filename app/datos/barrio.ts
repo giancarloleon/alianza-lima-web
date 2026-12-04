@@ -1,19 +1,15 @@
 // Murales del barrio de Matute (La Victoria) para la página /barrio.
 // Los murales de la galería se redibujan en SVG animado (app/barrio/murales),
-// inspirados en los de public/ideas. Las panorámicas de la calle son las fotos
-// del carrusel y del paseo 3D (datos/murales.ts).
+// inspirados en los de public/ideas. (Las fotos panorámicas de la calle viven
+// en datos/murales.ts y solo se usan en el carrusel y el paseo 3D.)
 // Textos: solo hechos ya usados en datos/club.ts o lo que se ve en cada mural.
 // TODO(contenido): faltan autores y ubicaciones exactas de cada mural.
 
 import { px } from 'framer-motion';
-import { MURALES } from './murales';
-
 export type FuenteSala = 'fileteado' | 'brocha' | 'firma' | 'plantilla';
 
 export interface MuralBarrio {
   id: string;
-  /** Foto (solo las panorámicas). Los demás se dibujan en SVG: app/barrio/murales. */
-  imagen?: string;
   ancho: number;
   alto: number;
   titulo: string;
@@ -27,7 +23,15 @@ export interface MuralBarrio {
 
 export type Pieza =
   | { tipo: 'mural'; id: string; columnas: string; aspecto: string; foco?: string }
-  | { tipo: 'cita'; texto: string; firma?: string; columnas: string; flecha?: boolean };
+  | {
+      tipo: 'cita';
+      texto: string;
+      firma?: string;
+      columnas: string;
+      flecha?: boolean;
+      /** Letra de un cántico, verso por verso. El verso igual a `texto` se resalta. */
+      letra?: string[];
+    };
 
 export interface Sala {
   id: string;
@@ -42,20 +46,6 @@ export interface Sala {
   piezas: Pieza[];
 }
 
-const panoramica = (id: number, slug: string, lugar: string, descripcion: string): MuralBarrio => {
-  const m = MURALES.find((x) => x.id === id)!;
-  return {
-    id: slug,
-    imagen: m.imagen,
-    ancho: 2448,
-    alto: 1024,
-    titulo: m.titulo,
-    leyenda: m.idolos.map((i) => (i.apodo ? `${i.apodo}` : i.nombre)).join(' · '),
-    lugar,
-    descripcion,
-  };
-};
-
 export const MURALES_BARRIO: MuralBarrio[] = [
   // ---------- Raíces ----------
   {
@@ -63,23 +53,11 @@ export const MURALES_BARRIO: MuralBarrio[] = [
     ancho: 1000,
     alto: 700,
     titulo: 'Primero buenos amigos',
-    leyenda: 'Entre caballos y football',
+    leyenda: ' ',
     lugar: 'Fachada de tres pisos · La Victoria',
     descripcion:
       'Pintado como una vieja fotografía en azul y blanco, recuerda a los muchachos que fundaron el club en 1901. Su nombre original, Sport Alianza, rinde homenaje a la caballeriza «Alianza» de la zona, de Augusto B. Leguía.',
   },
-  panoramica(
-    1,
-    'los-fundadores',
-    'Calle de los murales · Matute',
-    'Alejandro «Manguera» Villanueva, cuyo nombre lleva hoy el estadio, y Juan Valdivieso, «El Mago», arquero y capitán del Rodillo Negro.'
-  ),
-  panoramica(
-    2,
-    'el-rodillo-negro',
-    'Calle de los murales · Matute',
-    'Los años de la gira por Chile de 1935 —seis victorias y un empate— que le dieron al equipo el apelativo de «Rodillo Negro».'
-  ),
 
   // ---------- Ídolos ----------
   {
@@ -104,20 +82,6 @@ export const MURALES_BARRIO: MuralBarrio[] = [
       'El «Nene» Cubillas, surgido de las menores del club, con el 10 en rojo y una corona en amarillo fosforescente. Goleador del torneo en 1966 y 1970, campeón en 1977 y 1978.',
     firma: 'Todas las Sangres 1901',
   },
-  panoramica(
-    3,
-    'la-dupla-de-oro',
-    'Calle de los murales · Matute',
-    'Perico León, «Pitín» Zegarra y José Velásquez: la base de los sesenta de la que nació la generación dorada.'
-  ),
-  panoramica(
-    4,
-    'la-generacion-dorada',
-    'Esquina de la avenida · Matute',
-    'Cubillas, Sotil y Cueto, de dos pisos de alto, flanqueados por Manguera Villanueva y José González Ganoza.'
-  ),
-  panoramica(5, 'goleadores-historicos', 'Calle de los murales · Matute', 'Juan Jayo y Waldir Sáenz, ídolos de los años noventa y dos mil.'),
-  panoramica(6, 'bicampeones-modernos', 'Calle de los murales · Matute', 'Jefferson Farfán y Wilmer Aguirre, de la generación más reciente.'),
 
   // ---------- La fe ----------
   {
@@ -212,14 +176,12 @@ export const SALAS: Sala[] = [
     nombre: 'Raíces',
     calle: 'Jr. Fundadores 1901',
     intro:
-      'Antes del estadio, antes de los títulos, hubo un grupo de amigos y una caballeriza. Estos muros cuentan el origen y a los primeros que hicieron temblar las canchas.',
+      'Antes del estadio, antes de los títulos, hubo un grupo de amigos y una caballeriza. Este muro cuenta el origen, cuando todo empezó entre caballos y football.',
     fuente: 'fileteado',
     color: '#9cc3ff',
     piezas: [
       { tipo: 'mural', id: 'primero-buenos-amigos', columnas: 'lg:col-span-4', aspecto: 'aspect-[10/7]' },
-      { tipo: 'cita', texto: 'Primero buenos amigos, entre caballos y football.', firma: 'Pintado en la fachada', columnas: 'lg:col-span-2' },
-      { tipo: 'mural', id: 'los-fundadores', columnas: 'lg:col-span-6', aspecto: 'aspect-[2448/1024]' },
-      { tipo: 'mural', id: 'el-rodillo-negro', columnas: 'lg:col-span-6', aspecto: 'aspect-[2448/1024]' },
+      { tipo: 'cita', texto: 'Primero buenos amigos,', firma: 'Pintado en la fachada', columnas: 'lg:col-span-2' },
     ],
   },
   {
@@ -235,10 +197,6 @@ export const SALAS: Sala[] = [
       { tipo: 'mural', id: 'poeta-de-la-zurda', columnas: 'lg:col-span-2', aspecto: 'aspect-[3/5]' },
       { tipo: 'mural', id: 'nene-10', columnas: 'lg:col-span-2', aspecto: 'aspect-[3/5]' },
       { tipo: 'cita', texto: 'Todas las sangres.', firma: 'Firma de los murales de Cueto, Cubillas y Un solo corazón', columnas: 'lg:col-span-2' },
-      { tipo: 'mural', id: 'la-generacion-dorada', columnas: 'lg:col-span-6', aspecto: 'aspect-[2448/1024]' },
-      { tipo: 'mural', id: 'la-dupla-de-oro', columnas: 'lg:col-span-6', aspecto: 'aspect-[2448/1024]' },
-      { tipo: 'mural', id: 'goleadores-historicos', columnas: 'lg:col-span-3', aspecto: 'aspect-[2448/1024]' },
-      { tipo: 'mural', id: 'bicampeones-modernos', columnas: 'lg:col-span-3', aspecto: 'aspect-[2448/1024]' },
     ],
   },
   {
@@ -269,8 +227,23 @@ export const SALAS: Sala[] = [
     color: '#0cd90f',
     
     piezas: [
-      { tipo: 'mural', id: 'salida-la-caldera', columnas: 'lg:col-span-4', aspecto: 'aspect-[1200/730]' },
-      { tipo: 'cita', texto: 'No puede ser blanquiazul', firma: '"Esta, esta es tu barra, la que grita, la que canta, la que deja la garganta y también el corazón. No puede ser blanquiazul aquel que no haya llorado, aquel que no haya sufrido cantando aquí en Sur."', columnas: 'lg:col-span-2'},
+      { tipo: 'mural', id: 'salida-la-caldera', columnas: 'lg:col-span-3', aspecto: 'aspect-[1200/730]' },
+      {
+        tipo: 'cita',
+        texto: 'No puede ser blanquiazul',
+        letra: [
+          'Esta, esta es tu barra,',
+          'la que grita, la que canta,',
+          'la que deja la garganta',
+          'y también el corazón.',
+          'No puede ser blanquiazul',
+          'aquel que no haya llorado,',
+          'aquel que no haya sufrido',
+          'cantando aquí en Sur.',
+        ],
+        firma: 'Comando Sur',
+        columnas: 'lg:col-span-3',
+      },
       { tipo: 'mural', id: 'salida-la-hinchada', columnas: 'lg:col-span-3', aspecto: 'aspect-[1200/460]' },
       { tipo: 'mural', id: 'salida-el-bombo', columnas: 'lg:col-span-3', aspecto: 'aspect-[1200/460]' },
     ],

@@ -71,7 +71,6 @@
 }
 .br-fila1 { animation: br-filaIzq 140s linear infinite; }
 .br-fila2 { animation: br-filaDer 160s linear infinite; }
-.br-fila3 { animation: br-filaIzq 120s linear infinite; }
 
 /* ============ Cinta pintada ============ */
 @keyframes br-cinta {
@@ -81,24 +80,12 @@
 .br-cinta { animation: br-cinta 45s linear infinite; }
 .br-cintaInversa { animation: br-cinta 55s linear infinite reverse; }
 
-/* Borde irregular de brocha (para la cinta y las placas) */
+/* Borde irregular de brocha (para la cinta) */
 .br-bordeBrocha {
   clip-path: polygon(
     0 8%, 3% 0, 12% 6%, 22% 1%, 35% 7%, 48% 0, 61% 6%, 74% 1%, 86% 7%, 97% 0, 100% 9%,
     100% 92%, 97% 100%, 85% 94%, 72% 99%, 60% 93%, 47% 100%, 34% 94%, 21% 99%, 10% 93%, 2% 100%, 0 91%
   );
-}
-
-/* ============ Placa de calle ============ */
-.br-placa {
-  background: linear-gradient(180deg, #1f3a8a, #142a6b);
-  box-shadow:
-    inset 0 0 0 3px #142a6b,
-    inset 0 0 0 5px #f4f4f0,
-    0 18px 40px -18px rgba(0, 0, 0, 0.9);
-}
-.br-tornillo {
-  background: radial-gradient(circle at 35% 35%, #fff, #9aa3b5 60%, #4b5263);
 }
 
 /* Flecha de SALIDA */
@@ -109,9 +96,15 @@
 @media (prefers-reduced-motion: reduce) {
   .br-fila1,
   .br-fila2,
-  .br-fila3,
   .br-cinta,
   .br-cintaInversa {
     animation: none;
   }
+}
+
+/* ============ Textura única de pared (encima de todo, sin eventos) ============ */
+.br-grano {
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  background-size: 240px 240px;
 }

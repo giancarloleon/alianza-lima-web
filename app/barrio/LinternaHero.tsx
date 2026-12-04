@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
-import { MURALES_BARRIO, SALAS, muralPorId } from '../datos/barrio';
+import { muralPorId } from '../datos/barrio';
 import { css } from './estilos';
 import { VistaMural } from './murales';
 
@@ -11,24 +11,24 @@ import { VistaMural } from './murales';
 // Con mouse, la linterna sigue al cursor; sin mouse (o quieto un rato) pasea
 // sola; con movimiento reducido queda fija en el centro.
 
+// 2 filas de 4 dibujos (× 2 vueltas × 2 capas = 32 SVG estáticos).
 const FILAS = [
-  ['cultura-popular', 'nene-10', 'la-generacion-dorada', 'senor-de-los-milagros', 'primero-buenos-amigos'],
-  ['salida-la-caldera', 'poeta-de-la-zurda', 'la-fe-de-un-pueblo', 'un-solo-corazon', 'los-fundadores'],
-  ['alegria-y-sentimiento-popular', 'salida-la-hinchada', 'la-dupla-de-oro', 'salida-el-bombo', 'bicampeones-modernos'],
+  ['cultura-popular', 'nene-10', 'senor-de-los-milagros', 'salida-la-caldera'],
+  ['primero-buenos-amigos', 'la-fe-de-un-pueblo', 'poeta-de-la-zurda', 'un-solo-corazon'],
 ];
-const CLASE_FILA = [css.fila1, css.fila2, css.fila3];
+const CLASE_FILA = [css.fila1, css.fila2];
 
 function Collage({ clase }: { clase: string }) {
   return (
     <div aria-hidden className={`absolute inset-[-12%] flex -rotate-[4deg] flex-col justify-center gap-3 ${clase}`}>
       {FILAS.map((fila, i) => (
-        <div key={i} className={`flex h-[30vh] min-h-[180px] w-max gap-3 will-change-transform ${CLASE_FILA[i]}`}>
+        <div key={i} className={`flex h-[44vh] min-h-[240px] w-max gap-3 will-change-transform ${CLASE_FILA[i]}`}>
           {/* dos vueltas para que el bucle no tenga corte */}
           {[...fila, ...fila].map((id, j) => {
             const m = muralPorId(id);
             return (
               <div key={j} className="relative h-full shrink-0 overflow-hidden rounded-[2px]" style={{ aspectRatio: `${m.ancho} / ${m.alto}` }}>
-                <VistaMural mural={m} sizes="40vw" priority={i === 0 && j < 3} liviano />
+                <VistaMural mural={m} />
               </div>
             );
           })}
@@ -72,9 +72,15 @@ export default function LinternaHero() {
       raf = requestAnimationFrame(bucle);
     };
 
+    // la linterna solo trabaja mientras el hero se ve
+    const vigia = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) raf = requestAnimationFrame(bucle);
+    });
     el.addEventListener('pointermove', mover);
-    raf = requestAnimationFrame(bucle);
+    vigia.observe(el);
     return () => {
+      vigia.disconnect();
       el.removeEventListener('pointermove', mover);
       cancelAnimationFrame(raf);
     };
@@ -136,21 +142,6 @@ export default function LinternaHero() {
           Alegría y sentimiento popular, pintado en cada pared.
         </motion.p>
 
-        <motion.dl
-          {...entrar(1.25)}
-          className="mt-10 flex items-stretch divide-x divide-white/15 rounded-sm border border-white/15 bg-black/40 backdrop-blur-md"
-        >
-          {[
-            [MURALES_BARRIO.length, 'murales'],
-            [SALAS.length, 'salas'],
-            [1, 'barrio'],
-          ].map(([n, t]) => (
-            <div key={t} className="flex flex-col-reverse px-5 py-3 md:px-8">
-              <dt className="text-[0.65rem] uppercase tracking-[0.3em] text-white/60">{t}</dt>
-              <dd className="font-[family-name:var(--f-plantilla)] text-3xl text-white md:text-4xl">{n}</dd>
-            </div>
-          ))}
-        </motion.dl>
 
         <motion.p {...entrar(1.6)} className="mt-6 hidden text-xs uppercase tracking-[0.3em] text-white/45 md:block">
           {reducir ? 'Baja para empezar el recorrido' : 'Mueve el cursor: eres el farol de la calle'}
@@ -158,7 +149,7 @@ export default function LinternaHero() {
       </div>
 
       <a
-        href="#recorrido"
+        href="#raices"
         className="absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[0.65rem] uppercase tracking-[0.35em] text-white/60 transition-colors hover:text-white"
       >
         Empezar el recorrido

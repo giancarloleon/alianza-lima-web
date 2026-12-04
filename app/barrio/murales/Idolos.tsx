@@ -14,6 +14,7 @@ import {
   useLienzo,
   useUrl,
   Rostro,
+  reposo,
   type PropsMural,
 } from './kit';
 
@@ -54,7 +55,7 @@ function Caballero({ x, y, s = 1, sombrero = 'bombin', tono = '#cfe0f5' }: { x: 
 
 export function PrimeroBuenosAmigos(p: PropsMural) {
   return (
-    <Lienzo ancho={1000} alto={700} fondo="#dfe3e8" titulo="Primero buenos amigos, entre caballos y football" {...p}>
+    <Lienzo ancho={1000} alto={700} fondo="#dfe3e8" titulo="Primero buenos amigos" {...p}>
       <PrimeroInterior />
     </Lienzo>
   );
@@ -160,8 +161,8 @@ function PoetaInterior() {
         ry="90"
         fill="#3b5bff"
         opacity="0.45"
-        animate={vivo ? { opacity: [0.3, 0.6, 0.3] } : undefined}
-        transition={{ duration: 3, repeat: Infinity }}
+        animate={vivo ? { opacity: [0.3, 0.6, 0.3] } : reposo({ opacity: [0.3, 0.6, 0.3] })}
+        transition={vivo ? { duration: 3, repeat: Infinity } : undefined}
       />
 
       {/* flores naranjas */}

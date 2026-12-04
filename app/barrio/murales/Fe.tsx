@@ -18,6 +18,7 @@ import {
   useLienzo,
   useUrl,
   Rostro,
+  reposo,
   type PropsMural,
 } from './kit';
 
@@ -32,7 +33,7 @@ function Vela({ x, y, retraso = 0 }: { x: number; y: number; retraso?: number })
         d="M0 -26 C8 -14 7 -4 0 0 C-7 -4 -8 -14 0 -26 Z"
         fill="#ffcf4a"
         style={{ transformBox: 'fill-box', transformOrigin: 'bottom center' }}
-        animate={vivo ? { scaleY: [1, 1.25, 0.9, 1.1, 1], rotate: [0, 4, -3, 2, 0] } : undefined}
+        animate={vivo ? { scaleY: [1, 1.25, 0.9, 1.1, 1], rotate: [0, 4, -3, 2, 0] } : reposo({ scaleY: [1, 1.25, 0.9, 1.1, 1], rotate: [0, 4, -3, 2, 0] })}
         transition={vivo ? { duration: 1.3, repeat: Infinity, delay: retraso } : undefined}
       />
       <circle cx="0" cy="-12" r="22" fill="#ffcf4a" opacity="0.18" />
@@ -45,7 +46,7 @@ function Resplandor({ x, y, r, color }: { x: number; y: number; r: number; color
   const { vivo } = useLienzo();
   return (
     <g transform={`translate(${x} ${y})`}>
-      <motion.g animate={vivo ? { rotate: 360 } : undefined} transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}>
+      <motion.g animate={vivo ? { rotate: 360 } : reposo({ rotate: 360 })} transition={vivo ? { duration: 60, repeat: Infinity, ease: 'linear' } : undefined}>
         {Array.from({ length: 24 }, (_, i) => (
           <path key={i} d={`M0 0 L${-r * 0.06} ${-r} L${r * 0.06} ${-r} Z`} fill={color} opacity={i % 2 ? 0.35 : 0.6} transform={`rotate(${i * 15})`} />
         ))}
@@ -220,8 +221,8 @@ function FeInterior() {
           d="M700 452 c-10 -16 -34 -6 -26 12 l26 22 l26 -22 c8 -18 -16 -28 -26 -12 Z"
           fill="#7c3aed"
           style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-          animate={vivo ? { scale: [1, 1.25, 1, 1.15, 1] } : undefined}
-          transition={{ duration: 1.2, repeat: Infinity }}
+          animate={vivo ? { scale: [1, 1.25, 1, 1.15, 1] } : reposo({ scale: [1, 1.25, 1, 1.15, 1] })}
+          transition={vivo ? { duration: 1.2, repeat: Infinity } : undefined}
         />
       </Capa>
     </>
@@ -282,7 +283,7 @@ function Cantante({ x, y }: { x: number; y: number }) {
           cy={r2(b.y)}
           r="2.6"
           fill="#fff"
-          animate={vivo ? { opacity: [0.2, 1, 0.2] } : undefined}
+          animate={vivo ? { opacity: [0.2, 1, 0.2] } : reposo({ opacity: [0.2, 1, 0.2] })}
           transition={vivo ? { duration: 1.6, repeat: Infinity, delay: b.d } : undefined}
         />
       ))}

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type PointerEvent as PunteroReact } from '
 import ModalBase from '../ModalBase';
 import { ORDEN_RECORRIDO, SALAS, muralPorId } from '../datos/barrio';
 import { CLASE_FUENTE, VARIABLES_FUENTES } from './fuentes';
-import { VistaMural, esDibujo } from './murales';
+import { VistaMural } from './murales';
 
 // Visor de un mural: imagen completa con lupa (clic para acercar y mover el
 // cursor para recorrerla), ficha al costado, ← → para cambiar de mural y
@@ -104,8 +104,6 @@ export default function VisorMural({ id, onCambiar }: Props) {
                   mural={m}
                   animar
                   ajuste="contener"
-                  sizes="(min-width: 1024px) 75vw, 100vw"
-                  priority
                   className="transition-transform duration-300 ease-out"
                   style={{ transform: `scale(${zoom ? 2.4 : 1})`, transformOrigin: `${origen.x}% ${origen.y}%` }}
                 />
@@ -162,9 +160,7 @@ export default function VisorMural({ id, onCambiar }: Props) {
                   </div>
                   <div>
                     <dt className="text-[0.65rem] uppercase tracking-[0.25em] text-night-muted">Versión</dt>
-                    <dd className="text-white">
-                      {esDibujo(m.id) ? 'Ilustración animada, reinterpretada a partir del mural original' : 'Fotografía de la calle'}
-                    </dd>
+                    <dd className="text-white">Ilustración animada, reinterpretada a partir del mural original</dd>
                   </div>
                   {m.firma && (
                     <div>

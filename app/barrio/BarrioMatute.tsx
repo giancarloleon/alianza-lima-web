@@ -9,19 +9,19 @@ import VisorMural from './VisorMural';
 import TribunaCanta from './TribunaCanta';
 import { CLASE_FUENTE } from './fuentes';
 import { css } from './estilos';
-import { VistaMural, esDibujo } from './murales';
+import { VistaMural } from './murales';
 
 const conSala = (color: string) => ({ ['--sala' as string]: color }) as CSSProperties;
-const totalMurales = (s: Sala) => s.piezas.filter((p) => p.tipo === 'mural').length;
 
 export default function BarrioMatute() {
   const [abierto, setAbierto] = useState<string | null>(null);
 
   return (
     <div className={`${css.pared} text-white`}>
+      {/* una sola capa de textura de pared para toda la página (antes, un filtro por mural) */}
+      <div aria-hidden className={`pointer-events-none fixed inset-0 z-[1] ${css.grano}`} />
       <LinternaHero />
       <Cinta />
-      <Recorrido />
       {SALAS.map((s) => (
         <Fragment key={s.id}>
           <SalaMurales sala={s} onAbrir={setAbierto} />
@@ -68,56 +68,6 @@ function Cinta() {
         </div>
       </div>
     </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-
-function Recorrido() {
-  return (
-    <section id="recorrido" aria-labelledby="recorrido-titulo" className="mx-auto max-w-7xl px-6 pb-10 pt-20 md:pt-28">
-      <div className="mb-12 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-        <div>
-          <p className="mb-3 font-[family-name:var(--f-plantilla)] text-sm uppercase tracking-[0.4em] text-white/50">Mapa del recorrido</p>
-          <h2 id="recorrido-titulo" className={`font-[family-name:var(--f-fileteado)] text-5xl md:text-7xl ${css.fileteado}`}>
-            Cinco cuadras
-          </h2>
-        </div>
-        <p className="max-w-md font-body text-base leading-relaxed text-white/65">
-          Una galería a cielo abierto: fachadas, portones y tribunas pintadas por y para el pueblo blanquiazul. Los murales
-          están redibujados y animados: se pintan solos al pasar. Cada uno se abre en grande.
-        </p>
-      </div>
-
-      <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-        {SALAS.map((s, i) => (
-          <motion.li
-            key={s.id}
-            initial={{ opacity: 0, y: 30, rotate: 0 }}
-            whileInView={{ opacity: 1, y: 0, rotate: i % 2 ? 1.2 : -1.2 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.6, delay: i * 0.08 }}
-          >
-            <a
-              href={`#${s.id}`}
-              style={conSala(s.color)}
-              className={`group relative flex h-full flex-col rounded-md px-6 pb-5 pt-7 text-white transition-transform duration-300 hover:-translate-y-1.5 hover:rotate-0 ${css.placa}`}
-            >
-              <span aria-hidden className={`absolute left-3 top-3 h-2 w-2 rounded-full ${css.tornillo}`} />
-              <span aria-hidden className={`absolute right-3 top-3 h-2 w-2 rounded-full ${css.tornillo}`} />
-              <span className="text-[0.65rem] uppercase tracking-[0.35em] text-white/60">Sala {s.numero}</span>
-              <span className="mt-1 font-[family-name:var(--f-plantilla)] text-2xl uppercase leading-tight">{s.calle}</span>
-              <span className="mt-4 flex items-center justify-between border-t border-white/25 pt-3 text-sm">
-                <span className="font-[family-name:var(--f-brocha)] text-[var(--sala)]">{s.nombre}</span>
-                <span className="text-xs text-white/60">
-                  {totalMurales(s)} {totalMurales(s) === 1 ? 'mural' : 'murales'}
-                </span>
-              </span>
-            </a>
-          </motion.li>
-        ))}
-      </ol>
-    </section>
   );
 }
 
@@ -179,10 +129,10 @@ function TarjetaMural({
   onAbrir: (id: string) => void;
 }) {
   const reducir = useReducedMotion();
+  const [encima, setEncima] = useState(false);
   const m = muralPorId(pieza.id);
   const vertical = m.alto > m.ancho;
   const numero = String(ORDEN_RECORRIDO.indexOf(m.id) + 1).padStart(2, '0');
-  const ancho = pieza.columnas.includes('6') ? '100vw' : pieza.columnas.includes('4') ? '66vw' : pieza.columnas.includes('3') ? '50vw' : '34vw';
 
   return (
     <motion.figure
@@ -195,6 +145,10 @@ function TarjetaMural({
       <button
         type="button"
         onClick={() => onAbrir(m.id)}
+        onMouseEnter={() => setEncima(true)}
+        onMouseLeave={() => setEncima(false)}
+        onFocus={() => setEncima(true)}
+        onBlur={() => setEncima(false)}
         aria-label={`Ver en grande: ${m.titulo}`}
         className={`group relative block w-full overflow-hidden rounded-[3px] bg-black shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/10 transition-shadow hover:ring-[var(--sala)] ${pieza.aspecto}`}
       >
@@ -209,7 +163,7 @@ function TarjetaMural({
           <VistaMural
             mural={m}
             animar
-            sizes={`(min-width: 1024px) ${ancho}, (min-width: 640px) ${vertical ? '50vw' : '100vw'}, 100vw`}
+            moverse={encima}
             className={`transition-transform duration-[900ms] ease-out group-hover:scale-[1.04] ${pieza.foco ?? ''}`}
           />
         </motion.span>
@@ -220,11 +174,10 @@ function TarjetaMural({
         <span className="absolute left-3 top-3 rounded-sm bg-[var(--sala)] px-2 py-0.5 font-[family-name:var(--f-plantilla)] text-sm text-black">
           N.º {numero}
         </span>
-        {esDibujo(m.id) && (
-          <span className="absolute right-3 top-3 rounded-sm bg-black/60 px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.25em] text-white/80 backdrop-blur">
-            Animado
-          </span>
-        )}
+        <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-sm bg-black/60 px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.25em] text-white/80 backdrop-blur">
+          <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${encima ? 'animate-pulse bg-[#ef4444]' : 'bg-white/40'}`} />
+          Animado
+        </span>
         <span
           aria-hidden
           className="absolute bottom-4 right-4 flex translate-y-3 items-center gap-2 font-[family-name:var(--f-plantilla)] text-sm uppercase tracking-[0.2em] text-white opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100"
@@ -258,6 +211,24 @@ function Cita({ pieza, sala }: { pieza: Extract<Pieza, { tipo: 'cita' }>; sala: 
         <div className={`mb-6 bg-[#1f7a3d] py-5 pl-[22%] pr-6 shadow-xl ${css.flecha}`}>
           <p className="font-[family-name:var(--f-plantilla)] text-5xl uppercase tracking-wide text-[#f8e27a]">{pieza.texto}</p>
         </div>
+      ) : pieza.letra ? (
+        <p className="relative font-[family-name:var(--f-brocha)] text-[1.35rem] leading-[1.22] text-white sm:text-[1.7rem] lg:text-[1.55rem] xl:text-[1.85rem]">
+          {pieza.letra.map((verso, i) => {
+            const clave = verso.replace(/[.,]$/, '') === pieza.texto;
+            return (
+              <motion.span
+                key={i}
+                className={`block ${clave ? 'my-2 -rotate-2 text-[1.35em] leading-none text-[var(--sala)] [text-shadow:3px_3px_0_#000]' : ''}`}
+                initial={{ opacity: 0, x: -16 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.45, delay: 0.25 + i * 0.18 }}
+              >
+                {verso}
+              </motion.span>
+            );
+          })}
+        </p>
       ) : (
         <>
           <span aria-hidden className="absolute -left-2 -top-10 font-[family-name:var(--f-fileteado)] text-[10rem] leading-none text-[var(--sala)] opacity-15">
@@ -267,7 +238,13 @@ function Cita({ pieza, sala }: { pieza: Extract<Pieza, { tipo: 'cita' }>; sala: 
         </>
       )}
       {pieza.firma && (
-        <footer className="relative mt-5 font-[family-name:var(--f-brocha)] text-sm text-[var(--sala)]">— {pieza.firma}</footer>
+        <footer
+          className={`relative mt-5 text-sm text-[var(--sala)] ${
+            pieza.letra ? 'font-[family-name:var(--f-plantilla)] uppercase tracking-[0.35em]' : 'font-[family-name:var(--f-brocha)]'
+          }`}
+        >
+          — {pieza.firma}
+        </footer>
       )}
     </motion.blockquote>
   );

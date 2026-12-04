@@ -20,6 +20,8 @@ export default function MarcoSitio({ children }: { children: ReactNode }) {
   const solemne = ruta.startsWith('/fokker');
   // El paseo 3D tiene su propio sonido y necesita la pantalla limpia
   const inmersiva = ruta.startsWith('/murales');
+  // En /barrio pone el ambiente el karaoke de la tribuna
+  const conCanticos = ruta.startsWith('/barrio');
 
   return (
     <MotionConfig reducedMotion="user">
@@ -48,7 +50,7 @@ export default function MarcoSitio({ children }: { children: ReactNode }) {
       {/* aro que sigue al mouse */}
       <CursorBlanquiazul />
       {/* sonido de La Caldera con Web Audio (no en el homenaje) */}
-      {!solemne && !inmersiva && <AmbienteEstadio />}
+      {!solemne && !inmersiva && !conCanticos && <AmbienteEstadio />}
       {/* escribe "alianza" o "125" (no en el homenaje) */}
       {!solemne && <HuevoDePascua />}
     </MotionConfig>

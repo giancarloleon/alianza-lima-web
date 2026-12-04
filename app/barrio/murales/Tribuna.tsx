@@ -19,6 +19,7 @@ import {
   r2,
   useLienzo,
   useUrl,
+  reposo,
   type PropsMural,
 } from './kit';
 
@@ -157,7 +158,7 @@ function HinchadaInterior() {
           fill={url('rayasSepia')}
           stroke="#0a0a0a"
           strokeWidth="6"
-          animate={vivo ? { d: [banda(0), banda(22), banda(0)] } : undefined}
+          animate={vivo ? { d: [banda(0), banda(22), banda(0)] } : reposo({ d: [banda(0), banda(22), banda(0)] })}
           transition={vivo ? { duration: 3.2, repeat: Infinity, ease: 'easeInOut' } : undefined}
         />
         <text fontFamily={FUENTE.plantilla} fontSize="92" fill="#0a0a0a" stroke="#e8e1d4" strokeWidth="5" paintOrder="stroke" letterSpacing="10" dy="88">
@@ -199,7 +200,7 @@ function Bombo({ x, y, r, retraso = 0 }: { x: number; y: number; r: number; retr
             strokeWidth="4"
             initial={{ scale: 1, opacity: 0.6 }}
             animate={{ scale: 1.8, opacity: 0 }}
-            transition={{ duration: 1.8, repeat: Infinity, delay: retraso + k * 0.6, ease: 'easeOut' }}
+            transition={vivo ? { duration: 1.8, repeat: Infinity, delay: retraso + k * 0.6, ease: 'easeOut' } : undefined}
           />
         ))}
       <Latido escala={1.06} duracion={0.6} retraso={retraso}>

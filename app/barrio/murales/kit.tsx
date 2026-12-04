@@ -19,8 +19,8 @@ export type PropsMural = {
   /** cover (tarjetas/collage) o contain (visor). */
   ajuste?: 'cubrir' | 'contener';
   className?: string;
-  /** Sin textura de pared (collage del hero, donde hay muchos a la vez). */
-  liviano?: boolean;
+  /** false: ya pintado, se queda quieto (las animaciones en bucle vuelven al reposo). */
+  moverse?: boolean;
 };
 
 export const FUENTE = {
@@ -43,6 +43,11 @@ export function azar(semilla: number) {
 }
 export const r2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Pose de reposo de una animación en bucle: el primer valor de cada fotograma. */
+export function reposo(k: Record<string, unknown>) {
+  return Object.fromEntries(Object.entries(k).map(([p, v]) => [p, Array.isArray(v) ? v[0] : p === 'rotate' ? 0 : v]));
+}
+
 /* ---------- Lienzo ---------- */
 export function Lienzo({
   ancho,
@@ -52,12 +57,12 @@ export function Lienzo({
   animar = false,
   ajuste = 'cubrir',
   className = '',
-  liviano = false,
+  moverse = true,
   children,
 }: PropsMural & { ancho: number; alto: number; fondo: string; titulo: string; children: ReactNode }) {
   const reducir = useReducedMotion();
   const id = useId().replace(/:/g, '');
-  const vivo = animar && !reducir;
+  const vivo = animar && !reducir && moverse;
   const pintar = animar && !reducir;
 
   return (
@@ -74,12 +79,6 @@ export function Lienzo({
         viewport={{ once: true, amount: 0.25 }}
       >
         <defs>
-          {/* textura de pared */}
-          <filter id={`${id}-revoque`} x="0" y="0" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="4" result="ruido" />
-            <feColorMatrix in="ruido" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.22 0" result="grano" />
-            <feComposite in="grano" in2="SourceGraphic" operator="in" />
-          </filter>
           {/* borde de brocha: tiembla un poco el contorno */}
           <filter id={`${id}-brocha`}>
             <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="t" />
@@ -120,7 +119,6 @@ export function Lienzo({
 
         <rect width={ancho} height={alto} fill={fondo} />
         {children}
-        {!liviano && <rect width={ancho} height={alto} filter={`url(#${id}-revoque)`} fill="#fff" pointerEvents="none" />}
       </motion.svg>
     </LienzoCtx.Provider>
   );
@@ -335,7 +333,7 @@ export function Confeti({ n = 40, semilla = 1, color = '#fff', zona }: { n?: num
           opacity={0.9}
           style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
           initial={{ rotate: p.r }}
-          animate={vivo ? { y: [0, 40, 80], rotate: [p.r, p.r + 180, p.r + 360], opacity: [0.9, 0.9, 0] } : undefined}
+          animate={vivo ? { y: [0, 40, 80], rotate: [p.r, p.r + 180, p.r + 360], opacity: [0.9, 0.9, 0] } : reposo({ y: [0, 40, 80], rotate: [p.r, p.r + 180, p.r + 360], opacity: [0.9, 0.9, 0] })}
           transition={vivo ? { duration: p.t, repeat: Infinity, delay: p.d, ease: 'linear' } : undefined}
         />
       ))}
@@ -363,7 +361,7 @@ export function Latido({
   return (
     <motion.g
       style={{ transformBox: 'fill-box', transformOrigin: rotar ? 'bottom center' : 'center' }}
-      animate={vivo ? { scale: [1, escala, 1], y: [0, y, 0], rotate: [0, rotar, 0] } : undefined}
+      animate={vivo ? { scale: [1, escala, 1], y: [0, y, 0], rotate: [0, rotar, 0] } : reposo({ scale: [1, escala, 1], y: [0, y, 0], rotate: [0, rotar, 0] })}
       transition={vivo ? { duration: duracion, repeat: Infinity, delay: retraso, ease: 'easeInOut' } : undefined}
     >
       {children}
@@ -379,7 +377,7 @@ export function Bengala({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
       <rect x="-7" y="0" width="14" height="60" rx="3" fill="#8b1d1d" />
       <motion.g
         style={{ transformBox: 'fill-box', transformOrigin: 'bottom center' }}
-        animate={vivo ? { scaleY: [1, 1.18, 0.92, 1.1, 1], scaleX: [1, 0.9, 1.08, 0.95, 1] } : undefined}
+        animate={vivo ? { scaleY: [1, 1.18, 0.92, 1.1, 1], scaleX: [1, 0.9, 1.08, 0.95, 1] } : reposo({ scaleY: [1, 1.18, 0.92, 1.1, 1], scaleX: [1, 0.9, 1.08, 0.95, 1] })}
         transition={vivo ? { duration: 0.9, repeat: Infinity } : undefined}
         filter={`url(#${id}-spray)`}
       >
@@ -387,7 +385,7 @@ export function Bengala({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
         <path d="M0 -62 C 16 -40 14 -14 6 0 H -6 C -14 -14 -16 -40 0 -62 Z" fill="#ffd23f" />
       </motion.g>
       {vivo && (
-        <motion.g animate={{ opacity: [0.2, 0.5, 0.2] }} transition={{ duration: 1.4, repeat: Infinity }}>
+        <motion.g animate={{ opacity: [0.2, 0.5, 0.2] }} transition={vivo ? { duration: 1.4, repeat: Infinity } : undefined}>
           <circle cx="0" cy="-40" r="90" fill="#ff7a2a" opacity="0.25" />
         </motion.g>
       )}
@@ -421,7 +419,7 @@ export function Hincha({
   return (
     <g transform={`translate(${r2(x)} ${r2(y)}) scale(${r2(s)})`}>
       <motion.g
-        animate={vivo ? { y: [0, -10, 0] } : undefined}
+        animate={vivo ? { y: [0, -10, 0] } : reposo({ y: [0, -10, 0] })}
         transition={vivo ? { duration: 0.8, repeat: Infinity, delay: retraso, ease: 'easeInOut' } : undefined}
       >
         {brazos >= 1 && (
@@ -510,7 +508,7 @@ export function CaraGrito({
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
       <motion.g
-        animate={vivo ? { scale: [1, 1.05, 1], rotate: [0, -3, 0] } : undefined}
+        animate={vivo ? { scale: [1, 1.05, 1], rotate: [0, -3, 0] } : reposo({ scale: [1, 1.05, 1], rotate: [0, -3, 0] })}
         transition={vivo ? { duration: 0.7, repeat: Infinity, delay: retraso } : undefined}
         style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
       >

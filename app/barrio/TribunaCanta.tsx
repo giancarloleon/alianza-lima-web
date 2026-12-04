@@ -143,7 +143,7 @@ export default function TribunaCanta() {
 
       {/* la hinchada saltando */}
       <div aria-hidden className="pointer-events-none relative mx-auto -mb-2 mt-10 h-40 max-w-[1600px] md:h-56">
-        <Lienzo ancho={1600} alto={260} fondo="transparent" titulo="" animar={activo} liviano>
+        <Lienzo ancho={1600} alto={260} fondo="transparent" titulo="" animar={activo}>
           <Hinchada />
         </Lienzo>
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#08090e] to-transparent" />

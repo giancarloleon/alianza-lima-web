@@ -11,11 +11,9 @@ export const css = {
   halo: 'br-halo',
   fila1: 'br-fila1',
   fila2: 'br-fila2',
-  fila3: 'br-fila3',
   cintaInversa: 'br-cintaInversa',
   cinta: 'br-cinta',
   bordeBrocha: 'br-bordeBrocha',
-  placa: 'br-placa',
-  tornillo: 'br-tornillo',
   flecha: 'br-flecha',
+  grano: 'br-grano',
 } as const;
