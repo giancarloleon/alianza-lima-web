@@ -61,7 +61,8 @@ export default function Home() {
                     isDark ? 'text-blue-600' : isLight ? 'text-red-600' : 'text-red-600'
                   }`}
                 >
-                  Temporada 2026 / 125 Años de Historia
+                 {//temporara 2026
+                 }
                 </span>
 
                 <h1
@@ -69,7 +70,9 @@ export default function Home() {
                     isDark ? 'text-[#0B132B]' : isLight ? 'text-[#0B132B]' : 'text-[#0B132B]'
                   }`}
                 >
-                  El Orgullo de <br />
+                  {//El Orgullo de
+                  } 
+                  <br />
                   <span
                     className={`text-transparent bg-clip-text bg-gradient-to-r ${
                       isDark
@@ -79,7 +82,8 @@ export default function Home() {
                         : 'from-[#0B132B] to-red-600'
                     }`}
                   >
-                    La Victoria
+                    {//La Victoria (degradado)
+                    }
                   </span>
                 </h1>
 
@@ -88,10 +92,12 @@ export default function Home() {
                     isDark ? 'text-gray-700' : isLight ? 'text-gray-700' : 'text-gray-700'
                   }`}
                 >
-                  Más que un club, una pasión que se lleva en la sangre. Descubre la historia, los ídolos y la gloria del equipo más querido del Perú.
+                  {
+                 // Más que un club, una pasión que se lleva en la sangre. Descubre la historia, los ídolos y la gloria del equipo más querido del Perú.
+                  }
                 </p>
 
-                <div className="flex flex-wrap gap-4">
+                {/* <div className="flex flex-wrap gap-4">
                   <Link
                     href="#historia"
                     className={`font-bold py-4 px-8 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg ${
@@ -100,7 +106,9 @@ export default function Home() {
                         : 'bg-red-600 hover:bg-red-700 text-white shadow-red-500/30'
                     }`}
                   >
+                    
                     Explorar Historia
+                    
                   </Link>
                   <Link
                     href="#tienda"
@@ -110,9 +118,11 @@ export default function Home() {
                         : 'border-[#0B132B]/30 text-[#0B132B] hover:border-[#0B132B] hover:bg-black/5'
                     }`}
                   >
+                    
                     Comprar Camiseta
+                    
                   </Link>
-                </div>
+                </div> */}
               </motion.div>
 
               {/* SECCIÓN DERECHA: La Camiseta Animada */}
