@@ -1,37 +1,48 @@
 'use client';
 
+import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
-import { muralPorId } from '../datos/barrio';
 import { css } from './estilos';
-import { VistaMural } from './murales';
 
 // Hero: el barrio de noche. Dos copias del mismo collage de murales: una
 // apagada y otra iluminada que solo se ve dentro del círculo de la linterna.
 // Con mouse, la linterna sigue al cursor; sin mouse (o quieto un rato) pasea
 // sola; con movimiento reducido queda fija en el centro.
 
-// 2 filas de 4 dibujos (× 2 vueltas × 2 capas = 32 SVG estáticos).
-const FILAS = [
+// El collage son 2 tiras ya renderizadas de los murales dibujados
+// (public/barrio/collage-*.webp). Antes eran 32 SVG vivos: ~8 000 elementos
+// que la linterna obligaba a repintar en cada cuadro.
+// Para regenerarlas: renderizar estas filas a 600 px de alto, con 16 px entre
+// murales (y 16 px al final, para que el bucle empalme), fondo transparente.
+export const FILAS = [
   ['cultura-popular', 'nene-10', 'senor-de-los-milagros', 'salida-la-caldera'],
-  ['primero-buenos-amigos', 'la-fe-de-un-pueblo', 'poeta-de-la-zurda', 'un-solo-corazon'],
+  ['primero-buenos-amigos', 'la-fe-de-un-pueblo', 'poeta-de-la-zurda', 'salida-la-hinchada'],
 ];
-const CLASE_FILA = [css.fila1, css.fila2];
+const TIRAS = [
+  { src: '/barrio/collage-1.webp', ancho: 4029, alto: 600, clase: css.fila1 },
+  { src: '/barrio/collage-2.webp', ancho: 4262, alto: 600, clase: css.fila2 },
+];
 
 function Collage({ clase }: { clase: string }) {
   return (
     <div aria-hidden className={`absolute inset-[-12%] flex -rotate-[4deg] flex-col justify-center gap-3 ${clase}`}>
-      {FILAS.map((fila, i) => (
-        <div key={i} className={`flex h-[44vh] min-h-[240px] w-max gap-3 will-change-transform ${CLASE_FILA[i]}`}>
+      {TIRAS.map((t) => (
+        <div key={t.src} className={`flex h-[44vh] min-h-[240px] w-max will-change-transform ${t.clase}`}>
           {/* dos vueltas para que el bucle no tenga corte */}
-          {[...fila, ...fila].map((id, j) => {
-            const m = muralPorId(id);
-            return (
-              <div key={j} className="relative h-full shrink-0 overflow-hidden rounded-[2px]" style={{ aspectRatio: `${m.ancho} / ${m.alto}` }}>
-                <VistaMural mural={m} />
-              </div>
-            );
-          })}
+          {[0, 1].map((k) => (
+            <Image
+              key={k}
+              src={t.src}
+              alt=""
+              width={t.ancho}
+              height={t.alto}
+              unoptimized
+              priority
+              draggable={false}
+              className="h-full w-auto max-w-none select-none"
+            />
+          ))}
         </div>
       ))}
     </div>

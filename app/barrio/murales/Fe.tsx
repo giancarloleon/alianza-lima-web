@@ -271,21 +271,24 @@ function Cantante({ x, y }: { x: number; y: number }) {
   const { vivo } = useLienzo();
   const brillos = useMemo(() => {
     const rnd = azar(5);
-    return Array.from({ length: 55 }, () => ({ x: -70 + rnd() * 140, y: 20 + rnd() * 210, d: rnd() * 2 }));
+    return Array.from({ length: 55 }, () => ({ x: -70 + rnd() * 140, y: 20 + rnd() * 210, _d: rnd() }));
   }, []);
   return (
     <g transform={`translate(${x} ${y})`}>
       <path d="M-40 0 Q0 -16 40 0 L85 240 H-85 Z" fill="#dbe7ff" stroke="#3b4a8a" strokeWidth="4" />
-      {brillos.map((b, i) => (
-        <motion.circle
-          key={i}
-          cx={r2(b.x * (0.4 + b.y / 300))}
-          cy={r2(b.y)}
-          r="2.6"
-          fill="#fff"
+      {/* los brillos titilan en 3 grupos (antes, uno por lentejuela) */}
+      {[0, 1, 2].map((g) => (
+        <motion.g
+          key={g}
           animate={vivo ? { opacity: [0.2, 1, 0.2] } : reposo({ opacity: [0.2, 1, 0.2] })}
-          transition={vivo ? { duration: 1.6, repeat: Infinity, delay: b.d } : undefined}
-        />
+          transition={vivo ? { duration: 1.6, repeat: Infinity, delay: g * 0.53 } : undefined}
+        >
+          {brillos
+            .filter((_, i) => i % 3 === g)
+            .map((b, i) => (
+              <circle key={i} cx={r2(b.x * (0.4 + b.y / 300))} cy={r2(b.y)} r="2.6" fill="#fff" />
+            ))}
+        </motion.g>
       ))}
       {/* peinado voluminoso */}
       {Array.from({ length: 10 }, (_, i) => (

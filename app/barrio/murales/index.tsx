@@ -5,7 +5,7 @@ import type { MuralBarrio } from '../../datos/barrio';
 import type { PropsMural } from './kit';
 import { Nene10, PoetaDeLaZurda, PrimeroBuenosAmigos } from './Idolos';
 import { AlegriaYSentimiento, CulturaPopular, LaFeDeUnPueblo, SenorDeLosMilagros } from './Fe';
-import { SalidaBombo, SalidaCaldera, SalidaHinchada, UnSoloCorazon } from './Tribuna';
+import { SalidaBombo, SalidaCaldera, SalidaHinchada } from './Tribuna';
 
 // Murales redibujados en SVG (id → componente).
 export const DIBUJOS: Record<string, ComponentType<PropsMural>> = {
@@ -19,7 +19,6 @@ export const DIBUJOS: Record<string, ComponentType<PropsMural>> = {
   'salida-la-caldera': SalidaCaldera,
   'salida-la-hinchada': SalidaHinchada,
   'salida-el-bombo': SalidaBombo,
-  'un-solo-corazon': UnSoloCorazon,
 };
 
 export const esDibujo = (id: string) => id in DIBUJOS;

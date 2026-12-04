@@ -117,7 +117,6 @@ function PrimeroInterior() {
       <Capa paso={5}>
         <rect x="40" y="600" width="920" height="90" fill="#10121b" />
       </Capa>
-      <Letrero paso={5.2} x={500} y={665} texto="Entre caballos y football" fuente="plantilla" tam={56} relleno="#f4f4f0" espaciado={4} />
     </>
   );
 }

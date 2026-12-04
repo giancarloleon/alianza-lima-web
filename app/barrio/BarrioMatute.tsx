@@ -255,7 +255,7 @@ function Cita({ pieza, sala }: { pieza: Extract<Pieza, { tipo: 'cita' }>; sala: 
 const SALIDAS = [
   { href: '/murales', etiqueta: 'Experiencia 3D', titulo: 'Camina Matute de noche', texto: 'La calle de los murales, con farolas y sonido de barrio.' },
   { href: '/leyendas', etiqueta: 'Galería', titulo: 'Conoce a los ídolos', texto: 'Las historias detrás de las caras pintadas en las paredes.' },
-  { href: '/fokker', etiqueta: 'En memoria', titulo: "Potrillos del '87", texto: 'El homenaje que dio origen a «Un solo corazón».' },
+  { href: '/fokker', etiqueta: 'En memoria', titulo: "Potrillos del '87", texto: 'El homenaje a los que partieron y la hermandad con Colo-Colo.' },
 ];
 
 function Cierre() {

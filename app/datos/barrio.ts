@@ -154,19 +154,6 @@ export const MURALES_BARRIO: MuralBarrio[] = [
     lugar: 'Estadio Alejandro Villanueva · salida',
     descripcion: 'Trazos expresionistas, bombos y bocas abiertas: el sonido de la tribuna convertido en pintura.',
   },
-
-  // ---------- Hermandad ----------
-  {
-    id: 'un-solo-corazon',
-    ancho: 1200,
-    alto: 350,
-    titulo: 'Un solo corazón',
-    leyenda: '1987 – ∞',
-    lugar: 'Muro largo · La Victoria',
-    descripcion:
-      'Alianza Lima y Colo-Colo en un mismo muro. Tras el Fokker, Colo-Colo cedió cuatro jugadores a Alianza; de ese gesto nació una hermandad duradera entre ambos clubes.',
-    firma: 'Todas las Sangres 1901',
-  },
 ];
 
 export const SALAS: Sala[] = [
@@ -196,7 +183,7 @@ export const SALAS: Sala[] = [
     piezas: [
       { tipo: 'mural', id: 'poeta-de-la-zurda', columnas: 'lg:col-span-2', aspecto: 'aspect-[3/5]' },
       { tipo: 'mural', id: 'nene-10', columnas: 'lg:col-span-2', aspecto: 'aspect-[3/5]' },
-      { tipo: 'cita', texto: 'Todas las sangres.', firma: 'Firma de los murales de Cueto, Cubillas y Un solo corazón', columnas: 'lg:col-span-2' },
+      { tipo: 'cita', texto: 'Todas las sangres.', firma: 'Firma de los murales de Cueto y Cubillas', columnas: 'lg:col-span-2' },
     ],
   },
   {
@@ -248,17 +235,7 @@ export const SALAS: Sala[] = [
       { tipo: 'mural', id: 'salida-el-bombo', columnas: 'lg:col-span-3', aspecto: 'aspect-[1200/460]' },
     ],
   },
-  {
-    id: 'hermandad',
-    numero: 'V',
-    nombre: 'Un solo corazón',
-    calle: 'Calle Hermandad 1987',
-    intro:
-      'Hay muros que miran más allá del barrio. Este une a Alianza Lima con Colo-Colo y recuerda que, después del dolor, llegó una mano amiga.',
-    fuente: 'firma',
-    color: '#e5e7eb',
-    piezas: [{ tipo: 'mural', id: 'un-solo-corazon', columnas: 'lg:col-span-6', aspecto: 'aspect-[1200/350]' }],
-  },
+
 ];
 
 export const muralPorId = (id: string) => MURALES_BARRIO.find((m) => m.id === id)!;

@@ -3,7 +3,7 @@ import type { FuenteSala } from '../datos/barrio';
 
 // Tipografías sacadas de las propias paredes del barrio:
 //  · fileteado  → Rye: letras de feria/fileteado («Cultura Popular», «Primero buenos amigos»)
-//  · firma      → Yellowtail: brocha dorada en cursiva («La fe de un pueblo», «Un solo corazón»)
+//  · firma      → Yellowtail: brocha dorada en cursiva («La fe de un pueblo»)
 //  · brocha     → Permanent Marker: mayúsculas a mano alzada («Alegría y sentimiento popular»)
 //  · plantilla  → Anton: rotulación de plantilla («Entre caballos y football», «SALIDA»)
 

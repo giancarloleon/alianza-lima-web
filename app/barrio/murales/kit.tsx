@@ -314,28 +314,42 @@ export function Confeti({ n = 40, semilla = 1, color = '#fff', zona }: { n?: num
     return Array.from({ length: n }, () => ({
       x: zx + rnd() * zw,
       y: zy + rnd() * zh,
-      t: 8 + rnd() * 10,
+      _t: rnd(), // (se conservan las llamadas: misma posición que antes)
       r: rnd() * 90,
-      d: rnd() * 6,
+      _d: rnd(),
       s: 8 + rnd() * 10,
     }));
   }, [n, semilla, zx, zy, zw, zh]);
+  // 3 tandas que caen juntas (antes, un componente animado por papelito)
+  const TANDAS = [
+    { t: 9, d: 0 },
+    { t: 12, d: 3 },
+    { t: 15, d: 6 },
+  ];
+  const caida = { y: [0, 40, 80], opacity: [0.9, 0.9, 0] };
   return (
     <g>
-      {piezas.map((p, i) => (
-        <motion.rect
-          key={i}
-          x={r2(p.x)}
-          y={r2(p.y)}
-          width={p.s}
-          height={p.s}
-          fill={color}
-          opacity={0.9}
-          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-          initial={{ rotate: p.r }}
-          animate={vivo ? { y: [0, 40, 80], rotate: [p.r, p.r + 180, p.r + 360], opacity: [0.9, 0.9, 0] } : reposo({ y: [0, 40, 80], rotate: [p.r, p.r + 180, p.r + 360], opacity: [0.9, 0.9, 0] })}
-          transition={vivo ? { duration: p.t, repeat: Infinity, delay: p.d, ease: 'linear' } : undefined}
-        />
+      {TANDAS.map((tanda, k) => (
+        <motion.g
+          key={k}
+          animate={vivo ? caida : reposo(caida)}
+          transition={vivo ? { duration: tanda.t, repeat: Infinity, delay: tanda.d, ease: 'linear' } : undefined}
+        >
+          {piezas
+            .filter((_, i) => i % TANDAS.length === k)
+            .map((p, i) => (
+              <rect
+                key={i}
+                x={r2(p.x)}
+                y={r2(p.y)}
+                width={p.s}
+                height={p.s}
+                fill={color}
+                opacity={0.9}
+                transform={`rotate(${r2(p.r)} ${r2(p.x + p.s / 2)} ${r2(p.y + p.s / 2)})`}
+              />
+            ))}
+        </motion.g>
       ))}
     </g>
   );
@@ -405,6 +419,7 @@ export function Hincha({
   brazos = 1,
   retraso = 0,
   bufanda,
+  quieto = false,
 }: {
   x: number;
   y: number;
@@ -414,13 +429,15 @@ export function Hincha({
   brazos?: 0 | 1 | 2;
   retraso?: number;
   bufanda?: string;
+  /** true: no salta por su cuenta (lo mueve su grupo en <Multitud>). */
+  quieto?: boolean;
 }) {
   const { vivo } = useLienzo();
   return (
     <g transform={`translate(${r2(x)} ${r2(y)}) scale(${r2(s)})`}>
-      <motion.g
-        animate={vivo ? { y: [0, -10, 0] } : reposo({ y: [0, -10, 0] })}
-        transition={vivo ? { duration: 0.8, repeat: Infinity, delay: retraso, ease: 'easeInOut' } : undefined}
+      <Salto quieto={quieto}
+        animate={quieto ? undefined : vivo ? { y: [0, -10, 0] } : reposo({ y: [0, -10, 0] })}
+        transition={!quieto && vivo ? { duration: 0.8, repeat: Infinity, delay: retraso, ease: 'easeInOut' } : undefined}
       >
         {brazos >= 1 && (
           <path d="M22 -10 L40 -78" stroke={piel} strokeWidth="13" strokeLinecap="round" />
@@ -432,9 +449,15 @@ export function Hincha({
         {bufanda && <rect x="-28" y="-22" width="56" height="12" rx="5" fill={bufanda} />}
         <circle cx="0" cy="-42" r="22" fill={piel} stroke="#0a0a0a" strokeWidth="3" />
         <ellipse cx="0" cy="-34" rx="7" ry="9" fill="#2a0a0a" />
-      </motion.g>
+      </Salto>
     </g>
   );
+}
+
+/** motion.g, o un <g> simple cuando el que se mueve es el grupo. */
+function Salto({ quieto, children, ...resto }: { quieto: boolean; children: ReactNode } & React.ComponentProps<typeof motion.g>) {
+  if (quieto) return <g>{children}</g>;
+  return <motion.g {...resto}>{children}</motion.g>;
 }
 
 /** Fila de hinchas generada con semilla. */
@@ -461,7 +484,7 @@ export function Multitud({
 }) {
   const gente = useMemo(() => {
     const rnd = azar(semilla);
-    const out: { x: number; y: number; s: number; piel: string; brazos: 0 | 1 | 2; d: number }[] = [];
+    const out: { x: number; y: number; s: number; piel: string; brazos: 0 | 1 | 2; f: number }[] = [];
     for (let f = 0; f < filas; f++) {
       const paso = 62 * s;
       for (let cx = x + (f % 2) * paso * 0.5; cx < x + ancho; cx += paso * (0.8 + rnd() * 0.4)) {
@@ -471,17 +494,34 @@ export function Multitud({
           s: s * (0.85 + rnd() * 0.25) * (1 + f * 0.12),
           piel: pieles[Math.floor(rnd() * pieles.length)],
           brazos: (rnd() < 0.2 ? 0 : rnd() < 0.55 ? 1 : 2) as 0 | 1 | 2,
-          d: rnd() * 0.8,
+          f,
         });
+        rnd(); // conserva la secuencia aleatoria (mismo dibujo que antes)
       }
     }
     return out;
   }, [x, y, ancho, filas, s, semilla, pieles]);
+  const { vivo } = useLienzo();
+  // Cada fila salta en 3 grupos con distinto desfase (antes, un componente
+  // animado por hincha). Se respeta el orden de las filas: las de atrás primero.
+  const salto = { y: [0, -10, 0] };
   return (
     <g>
-      {gente.map((g, i) => (
-        <Hincha key={i} x={g.x} y={g.y} s={g.s} piel={g.piel} rayas={rayas} brazos={g.brazos} retraso={g.d} bufanda={bufanda} />
-      ))}
+      {Array.from({ length: filas }, (_, f) =>
+        [0, 1, 2].map((g) => (
+          <motion.g
+            key={`${f}-${g}`}
+            animate={vivo ? salto : reposo(salto)}
+            transition={vivo ? { duration: 0.8, repeat: Infinity, delay: g * 0.27, ease: 'easeInOut' } : undefined}
+          >
+            {gente
+              .filter((p, i) => p.f === f && i % 3 === g)
+              .map((p, i) => (
+                <Hincha key={i} x={p.x} y={p.y} s={p.s} piel={p.piel} rayas={rayas} brazos={p.brazos} bufanda={bufanda} quieto />
+              ))}
+          </motion.g>
+        ))
+      )}
     </g>
   );
 }
