@@ -2,21 +2,85 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { useTheme } from './context/ThemeContext';
+import { usePathname } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useTheme, origenDe, TEMAS, type Theme } from './context/ThemeContext';
+
+// Navegación: anclas de la portada (deben coincidir con los id de cada
+// <section>) + páginas internas.
+type ItemNav = { id: string; texto: string; tipo: 'ancla' | 'pagina'; destacado?: boolean };
+export const SECCIONES: ItemNav[] = [
+  { id: 'historia', texto: 'Historia', tipo: 'ancla' },
+  { id: 'palmarés', texto: 'Palmarés', tipo: 'ancla' },
+  { id: 'estadio', texto: 'Estadio', tipo: 'ancla' },
+  { id: 'elescudo', texto: 'Escudo', tipo: 'ancla' },
+  { id: 'murales', texto: 'Paseo 3D', tipo: 'pagina' },
+  { id: 'leyendas', texto: 'Leyendas', tipo: 'pagina' },
+  { id: 'fokker', texto: "Potrillos '87", tipo: 'pagina' },
+  { id: 'camiseta', texto: 'Tu camiseta', tipo: 'pagina', destacado: true },
+];
+
+const MUESTRAS: Record<Theme, string> = {
+  light: 'linear-gradient(90deg,#fff 0 33%,#0B132B 33% 66%,#fff 66% 100%)',
+  dark: 'linear-gradient(90deg,#fff 0 28%,#0B132B 28% 72%,#fff 72% 100%)',
+  third: 'linear-gradient(135deg,#0C0C10 0 55%,#D4AF37 55% 100%)',
+};
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const [seccionActiva, setSeccionActiva] = useState<string | null>(null);
+  const { theme, siguienteTema } = useTheme();
   const isDark = theme === 'dark';
   const isLight = theme === 'light';
   const isThird = theme === 'third';
 
+  const ruta = usePathname();
+  const enPortada = ruta === '/';
+  const hrefDe = (s: ItemNav) =>
+    s.tipo === 'pagina' ? `/${s.id}` : enPortada ? `#${s.id}` : `/#${s.id}`;
+  const estaActivo = (s: ItemNav) =>
+    s.tipo === 'pagina' ? ruta.startsWith(`/${s.id}`) : enPortada && seccionActiva === s.id;
+
+  const iTema = TEMAS.findIndex((t) => t.id === theme);
+  const temaActual = TEMAS[iTema];
+  const temaSiguiente = TEMAS[(iTema + 1) % TEMAS.length];
+
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Scroll-spy: resalta en el menú la sección que está en pantalla.
+  useEffect(() => {
+    if (!enPortada) return;
+    const elementos = SECCIONES.filter((s) => s.tipo === 'ancla').map((s) => document.getElementById(s.id)).filter(
+      (el): el is HTMLElement => el !== null
+    );
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        entradas.forEach((e) => {
+          if (e.isIntersecting) setSeccionActiva(e.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    elementos.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, [enPortada]);
+
+  // Al cambiar de página se cierra el menú móvil.
+  useEffect(() => setMenuAbierto(false), [ruta]);
+
+  // Cierra el menú móvil con Esc.
+  useEffect(() => {
+    if (!menuAbierto) return;
+    const alPulsar = (e: KeyboardEvent) => e.key === 'Escape' && setMenuAbierto(false);
+    window.addEventListener('keydown', alPulsar);
+    return () => window.removeEventListener('keydown', alPulsar);
+  }, [menuAbierto]);
 
   return (
     <motion.header
@@ -193,52 +257,132 @@ export default function Header() {
         <Link
           href="/"
           className="font-black text-xl sm:text-2xl tracking-tighter transition-colors text-white"
+          aria-label="Alianza Lima, volver al inicio"
         >
           ALIANZA
           <span className={isDark || isLight ? 'text-blue-400' : 'text-[#D4AF37]'}>LIMA</span>
         </Link>
 
-        {/* Enlaces */}
-        <nav className="hidden md:flex gap-8 items-center">
-          {['Historia', 'Palmarés', 'El Escudo'].map((item) => (
-            <Link
-              key={item}
-              href={`#${item.toLowerCase().replace(' ', '')}`}
-              className={`transition-colors text-sm font-semibold uppercase tracking-wider ${
-                isDark
-                  ? 'text-gray-300 hover:text-white'
-                  : isLight
-                  ? 'text-[#0B132B] hover:text-red-600'
-                  : 'text-white drop-shadow-sm hover:text-amber-300'
-              }`}
-            >
-              {item}
-            </Link>
-          ))}
+        {/* Enlaces (escritorio) */}
+        <nav aria-label="Secciones" className="hidden md:flex gap-4 lg:gap-6 xl:gap-8 items-center">
+          {SECCIONES.map((s) => {
+            const activa = estaActivo(s);
+            if (s.destacado) {
+              return (
+                <Link
+                  key={s.id}
+                  href={hrefDe(s)}
+                  aria-current={activa ? 'page' : undefined}
+                  className="rounded-full bg-red-600 px-4 py-1.5 text-xs lg:text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-red-600/30 transition-colors hover:bg-red-700"
+                >
+                  {s.texto}
+                </Link>
+              );
+            }
+            return (
+              <Link
+                key={s.id}
+                href={hrefDe(s)}
+                aria-current={activa ? (s.tipo === 'pagina' ? 'page' : 'location') : undefined}
+                className={`relative py-1 transition-colors text-xs lg:text-sm font-semibold whitespace-nowrap uppercase tracking-wider ${
+                  isDark
+                    ? activa ? 'text-white' : 'text-gray-300 hover:text-white'
+                    : isLight
+                    ? activa ? 'text-blue-700' : 'text-[#0B132B] hover:text-blue-700'
+                    : activa ? 'text-amber-300' : 'text-white drop-shadow-sm hover:text-amber-300'
+                }`}
+              >
+                {s.texto}
+                {activa && (
+                  <motion.span
+                    layoutId="nav-activa"
+                    className={`absolute -bottom-0.5 left-0 right-0 h-0.5 rounded-full ${
+                      isThird ? 'bg-amber-300' : isLight ? 'bg-blue-700' : 'bg-blue-400'
+                    }`}
+                  />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="flex gap-2 sm:gap-4 items-center">
+        <div className="flex gap-2 sm:gap-3 items-center">
+          {/* Control de 3 camisetas: cada clic pasa a la siguiente */}
           <button
-            onClick={toggleTheme}
-            className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-full font-bold text-xs sm:text-sm transition-all border-2 min-h-[36px] sm:min-h-[40px] flex items-center justify-center ${
+            type="button"
+            onClick={(e) => siguienteTema(origenDe(e.currentTarget))}
+            aria-label={`Camiseta actual: ${temaActual.nombre}. Cambiar a ${temaSiguiente.nombre}`}
+            title={`Cambiar a ${temaSiguiente.nombre}`}
+            className={`group px-3 py-1.5 sm:px-4 sm:py-2 rounded-full font-bold text-xs sm:text-sm transition-all border-2 min-h-[40px] flex items-center gap-2 ${
               isDark
-                ? 'border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white'
+                ? 'border-blue-500 text-blue-300 hover:bg-blue-500 hover:text-white bg-[#0B132B]/60 backdrop-blur-sm'
                 : isLight
-                ? 'border-[#0B132B] text-[#0B132B] hover:bg-[#0B132B] hover:text-white bg-white/50 backdrop-blur-sm'
+                ? 'border-[#0B132B] text-[#0B132B] hover:bg-[#0B132B] hover:text-white bg-white/60 backdrop-blur-sm'
                 : 'border-amber-400/80 text-white hover:bg-amber-400 hover:text-[#0B132B] bg-[#0B1A3A]/70 backdrop-blur-sm'
             }`}
           >
-            {isDark ? 'Oscuro' : isLight ? 'Claro' : 'Tercero'}
+            <span
+              aria-hidden
+              className="h-4 w-4 rounded-full ring-1 ring-current/40 transition-transform duration-500 group-hover:rotate-180"
+              style={{ background: MUESTRAS[theme] }}
+            />
+            <span className="hidden sm:inline">{temaActual.nombre}</span>
           </button>
 
-          <Link
-            href="#tienda"
-            className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-full font-bold text-sm transition-colors hidden sm:block shadow-lg shadow-red-500/30"
+          {/* Menú móvil */}
+          <button
+            type="button"
+            onClick={() => setMenuAbierto((v) => !v)}
+            aria-expanded={menuAbierto}
+            aria-controls="menu-movil"
+            aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
+            className={`md:hidden grid h-10 w-10 place-items-center rounded-full border-2 backdrop-blur-sm ${
+              isLight ? 'border-[#0B132B] text-[#0B132B] bg-white/60' : 'border-white/40 text-white bg-[#0B132B]/60'
+            }`}
           >
-            Tienda Oficial
-          </Link>
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+              {menuAbierto ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h10" />}
+            </svg>
+          </button>
         </div>
       </div>
+
+      <AnimatePresence>
+        {menuAbierto && (
+          <motion.nav
+            id="menu-movil"
+            aria-label="Secciones"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2 }}
+            className="md:hidden relative z-10 mx-4 mt-1 rounded-2xl border border-white/15 bg-[#060b1d]/95 p-2 shadow-2xl backdrop-blur-xl"
+          >
+            <ul className="flex flex-col">
+              {SECCIONES.map((s, i) => (
+                <motion.li
+                  key={s.id}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.03 * i }}
+                >
+                  <Link
+                    href={hrefDe(s)}
+                    onClick={() => setMenuAbierto(false)}
+                    aria-current={estaActivo(s) ? (s.tipo === 'pagina' ? 'page' : 'location') : undefined}
+                    className={`flex min-h-[48px] items-center justify-between rounded-xl px-4 font-display text-xl font-bold uppercase tracking-wider transition-colors hover:bg-white/10 ${
+                      estaActivo(s) ? 'text-[var(--accent-n)]' : s.destacado ? 'text-red-400' : 'text-white'
+                    }`}
+                  >
+                    {s.texto}
+                    <span aria-hidden className="text-sm opacity-50">0{i + 1}</span>
+                  </Link>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </motion.header>
   );
 }

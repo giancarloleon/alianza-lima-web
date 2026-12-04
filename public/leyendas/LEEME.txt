@@ -1,0 +1,26 @@
+Fotos de las leyendas (JPG, vertical 3:4, idealmente 600x800).
+Si falta un archivo se muestran las iniciales.
+Los Potrillos usan las fotos de /public/fokker.
+
+aguirre.jpg
+barcos.jpg
+baylon.jpg
+benitez.jpg
+butron.jpg
+cubillas.jpg
+cueto.jpg
+duarte.jpg
+farfan.jpg
+heredia.jpg
+jayo.jpg
+la-rosa.jpg
+lavalle.jpg
+leon.jpg
+salinas.jpg
+sotil.jpg
+soto.jpg
+valdivieso.jpg
+velasquez.jpg
+villanueva.jpg
+waldir.jpg
+zegarra.jpg

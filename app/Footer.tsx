@@ -1,16 +1,24 @@
+'use client';
+
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import SeparadorDiagonal from './SeparadorDiagonal';
 import { ANIOS_HISTORIA, FUNDACION } from './datos/club';
 
 const enlaces = [
-  { href: '#historia', texto: 'Historia' },
-  { href: '#palmarés', texto: 'Palmarés' },
-  { href: '#leyendas', texto: 'Leyendas' },
-  { href: '#estadio', texto: 'Estadio' },
-  { href: '#elescudo', texto: 'El Escudo' },
+  { href: '/#historia', texto: 'Historia' },
+  { href: '/#palmarés', texto: 'Palmarés' },
+  { href: '/#estadio', texto: 'Estadio' },
+  { href: '/#elescudo', texto: 'El Escudo' },
+  { href: '/murales', texto: 'Paseo 3D por Matute' },
+  { href: '/leyendas', texto: 'Las leyendas' },
+  { href: '/fokker', texto: "Homenaje a los Potrillos '87" },
+  { href: '/camiseta', texto: 'Arma tu camiseta' },
 ];
 
-const redes = [
+// TODO(contenido): agregar `url` real a cada red. Mientras no haya URL,
+// se muestra el icono sin enlace (no se dejan enlaces falsos con href="#").
+const redes: { nombre: string; url?: string; icono: ReactNode }[] = [
   {
     nombre: 'Facebook',
     icono: (
@@ -69,9 +77,16 @@ export default function Footer() {
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-night-muted">
             Fundado como {FUNDACION.nombreInicial} el {FUNDACION.fecha}, en la {FUNDACION.lugar}.
           </p>
-          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-night-line px-4 py-1.5 font-display text-sm font-semibold uppercase tracking-[0.25em] text-sec-n">
-            ★ {ANIOS_HISTORIA} años de historia
-          </p>
+          {/* Al pulsarlo se celebra (ver componentes/wow/HuevoDePascua) */}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('alianza:celebrar'))}
+            title="¡Celebra con la hinchada!"
+            className="mt-6 inline-flex items-center gap-2 rounded-full border border-night-line px-4 py-1.5 font-display text-sm font-semibold uppercase tracking-[0.25em] text-sec-n transition-colors hover:border-sec-n hover:bg-night-card"
+          >
+            <span aria-hidden className="inline-block transition-transform duration-500 hover:rotate-[360deg]">★</span>
+            {ANIOS_HISTORIA} años de historia
+          </button>
         </div>
 
         {/* Enlaces */}
@@ -100,22 +115,38 @@ export default function Footer() {
             Síguenos
           </h4>
           <div className="flex gap-3">
-            {redes.map((r) => (
-              <a
-                key={r.nombre}
-                href="#"
-                aria-label={r.nombre}
-                className="vidrio-noche grid h-11 w-11 place-items-center rounded-full text-night-ink transition-all duration-300 hover:-translate-y-1 hover:border-accent-n hover:bg-accent-n hover:text-night-deep"
-              >
+            {redes.map((r) => {
+              const icono = (
                 <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
                   {r.icono}
                 </svg>
-              </a>
-            ))}
+              );
+              return r.url ? (
+                <a
+                  key={r.nombre}
+                  href={r.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${r.nombre} (se abre en una pestaña nueva)`}
+                  className="vidrio-noche grid h-11 w-11 place-items-center rounded-full text-night-ink transition-all duration-300 hover:-translate-y-1 hover:border-accent-n hover:bg-accent-n hover:text-night-deep"
+                >
+                  {icono}
+                </a>
+              ) : (
+                <span
+                  key={r.nombre}
+                  title={`${r.nombre}: próximamente`}
+                  className="vidrio-noche grid h-11 w-11 place-items-center rounded-full text-night-muted opacity-60"
+                >
+                  {icono}
+                  <span className="sr-only">{r.nombre} (próximamente)</span>
+                </span>
+              );
+            })}
           </div>
 
           <a
-            href="#inicio"
+            href="#contenido"
             className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-night-muted transition-colors hover:text-night-ink"
           >
             Volver arriba <span aria-hidden>↑</span>

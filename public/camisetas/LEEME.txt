@@ -1,0 +1,6 @@
+Opcional: fotos reales de la ESPALDA (PNG con fondo transparente, ~960x1130).
+Si existen, reemplazan al dibujo en /camiseta.
+
+espalda-principal.png
+espalda-alterna.png
+espalda-tercera.png

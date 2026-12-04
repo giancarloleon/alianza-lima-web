@@ -1,0 +1,19 @@
+Fotos de los 16 potrillos (JPG, vertical 3:4, idealmente 600x800).
+Si falta un archivo se muestran las iniciales.
+
+bustamante.jpg
+casanova.jpg
+cavero.jpg
+chamochumbi.jpg
+escobar.jpg
+farfan.jpg
+garreton.jpg
+gonzalez-ganoza.jpg
+leon.jpg
+mendoza.jpg
+pena.jpg
+reyes.jpg
+sussoni.jpg
+tejada.jpg
+tomassini.jpg
+watson.jpg

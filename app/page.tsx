@@ -1,20 +1,22 @@
 'use client';
 
-import Image from 'next/image';
 import { motion } from 'framer-motion';
-import Link from 'next/link';
 import { useTheme } from './context/ThemeContext';
+import { ANIO_ACTUAL, ANIOS_HISTORIA, TOTAL_TITULOS } from './datos/club';
+import CamisetaInteractiva from './componentes/wow/CamisetaInteractiva';
+import RelojHistoria from './componentes/wow/RelojHistoria';
+import TextoCinetico from './componentes/wow/TextoCinetico';
+import BotonMagnetico from './componentes/wow/BotonMagnetico';
+import CintaTitulos from './componentes/wow/CintaTitulos';
+import IntroCentenario from './componentes/wow/IntroCentenario';
+import ExplorarAliancismo from './componentes/ExplorarAliancismo';
 
-import Header from './Header';
 import FondoCamiseta from './FondoCamiseta';
 import ContadorTitulos from './ContadorTitulos';
 import TimelineHistoria from './TimelineHistoria';
 import EscudoParallax from './EscudoParallax';
 import MuseoLeyendas from './MuseoLeyendas';
 import EstadioMatute from './EstadioMatute';
-import BarraProgreso from './BarraProgreso';
-import Footer from './Footer';
-import SelectorCamisetas from './SelectorCamisetas';
 import CarruselMurales from './CarruselMurales';
 
 export default function Home() {
@@ -25,19 +27,13 @@ export default function Home() {
 
   return (
     <>
-      <BarraProgreso />
-      <Header />
+      {/* intro 1901 → 2026, una vez por sesión (solo en la portada) */}
+      <IntroCentenario />
 
-      {/* overflow-x-clip (en vez de overflow-hidden) permite que el
-          position: sticky del escudo funcione. */}
-      <main
-        id="inicio"
-        className="relative min-h-screen overflow-x-clip bg-paper text-paper-ink transition-colors duration-500"
-      >
         {/* =========================================
             SECCIÓN 1: HERO (Camiseta y Textos)
             ========================================= */}
-        <section className="relative pt-32 pb-20">
+        <section id="inicio" aria-label="Portada" className="relative pt-32 pb-20">
           {/* Fondo que imita la tela de la camiseta elegida */}
           <FondoCamiseta />
 
@@ -45,87 +41,53 @@ export default function Home() {
             <div className="flex flex-col lg:flex-row items-center justify-between min-h-[80vh] gap-12">
               {/* SECCIÓN IZQUIERDA: Textos y Botones */}
               <motion.div
-                className={`w-full lg:w-1/2 flex flex-col items-start p-8 md:p-12 rounded-3xl backdrop-blur-md border ${
-                  isDark
-                    ? 'bg-white/90 border-[#0B132B]/20 shadow-xl' // Alterna: Blanca y texto oscuro
-                    : isLight
-                    ? 'bg-white/70 border-[#0B132B]/10 shadow-2xl'
-                    : 'bg-[#F3EDDC]/90 border-[#D4AF37]/40 shadow-2xl' // Tercera: crema sobre negro/dorado
+                className={`w-full lg:w-1/2 flex flex-col items-start p-7 md:p-12 rounded-3xl backdrop-blur-md border shadow-2xl bg-paper/90 border-paper-line ${
+                  isThird ? 'border-[#D4AF37]/40' : ''
                 }`}
                 initial={{ opacity: 0, x: -50 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.8 }}
               >
-                <span
-                  className={`font-semibold tracking-wider uppercase mb-4 ${
-                    isDark ? 'text-blue-600' : isLight ? 'text-red-600' : 'text-red-600'
-                  }`}
-                >
-                 {//temporara 2026
-                 }
+                <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-paper-line bg-paper-card px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-accent-p">
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent-p anim-titilar" />
+                  Temporada {ANIO_ACTUAL} · {ANIOS_HISTORIA} años
                 </span>
 
-                <h1
-                  className={`text-4xl md:text-5xl lg:text-7xl font-extrabold leading-tight mb-6 ${
-                    isDark ? 'text-[#0B132B]' : isLight ? 'text-[#0B132B]' : 'text-[#0B132B]'
-                  }`}
-                >
-                  {//El Orgullo de
-                  } 
+                <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-extrabold uppercase leading-[0.95] tracking-tight mb-6 text-paper-ink">
+                  <TextoCinetico texto="El orgullo de" />
                   <br />
-                  <span
-                    className={`text-transparent bg-clip-text bg-gradient-to-r ${
-                      isDark
-                        ? 'from-[#0B132B] to-blue-600'
-                        : isLight
-                        ? 'from-[#0B132B] to-red-600'
-                        : 'from-[#0B132B] to-red-600'
-                    }`}
-                  >
-                    {//La Victoria (degradado)
-                    }
-                  </span>
+                  <TextoCinetico
+                    texto="La Victoria"
+                    retraso={0.35}
+                    className="text-accent-p"
+                  />
                 </h1>
 
-                <p
-                  className={`text-lg mb-10 max-w-lg ${
-                    isDark ? 'text-gray-700' : isLight ? 'text-gray-700' : 'text-gray-700'
-                  }`}
-                >
-                  {
-                 // Más que un club, una pasión que se lleva en la sangre. Descubre la historia, los ídolos y la gloria del equipo más querido del Perú.
-                  }
+                <p className="text-base md:text-lg mb-8 max-w-lg text-paper-muted leading-relaxed">
+                  Más que un club, una pasión que se lleva en la sangre. Descubre la historia, los
+                  ídolos y la gloria de {TOTAL_TITULOS} títulos nacionales del equipo más querido del Perú.
                 </p>
 
-                {/* <div className="flex flex-wrap gap-4">
-                  <Link
+                <div className="flex flex-wrap gap-3 sm:gap-4 mb-8">
+                  <BotonMagnetico
                     href="#historia"
-                    className={`font-bold py-4 px-8 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg ${
-                      isDark
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/30'
-                        : 'bg-red-600 hover:bg-red-700 text-white shadow-red-500/30'
-                    }`}
+                    className="bg-accent-p text-on-accent shadow-lg shadow-[rgba(var(--glow),0.35)] hover:brightness-110"
                   >
-                    
-                    Explorar Historia
-                    
-                  </Link>
-                  <Link
-                    href="#tienda"
-                    className={`bg-transparent border-2 font-bold py-4 px-8 rounded-full transition-all duration-300 ${
-                      isDark
-                        ? 'border-white/30 text-white hover:border-white hover:bg-white/10'
-                        : 'border-[#0B132B]/30 text-[#0B132B] hover:border-[#0B132B] hover:bg-black/5'
-                    }`}
+                    Explorar la historia
+                    <span aria-hidden>→</span>
+                  </BotonMagnetico>
+                  <BotonMagnetico
+                    href="#leyendas"
+                    className="border-2 border-paper-ink/25 text-paper-ink hover:border-paper-ink hover:bg-paper-ink/5"
                   >
-                    
-                    Comprar Camiseta
-                    
-                  </Link>
-                </div> */}
+                    Conocer a las leyendas
+                  </BotonMagnetico>
+                </div>
+
+                <RelojHistoria />
               </motion.div>
 
-              {/* SECCIÓN DERECHA: La Camiseta Animada */}
+              {/* SECCIÓN DERECHA: La Camiseta Interactiva (3D + giroscopio) */}
               <motion.div
                 className="w-full lg:w-1/2 flex justify-center relative"
                 initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
@@ -133,30 +95,19 @@ export default function Home() {
                 transition={{ duration: 0.8, delay: 0.2 }}
               >
                 <div
+                  aria-hidden
                   className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] blur-[100px] rounded-full transition-colors duration-500 ${
-                    isDark ? 'bg-blue-500/20' : isLight ? 'bg-red-500/20' : 'bg-amber-400/25'
+                    isDark ? 'bg-blue-500/20' : isLight ? 'bg-blue-500/25' : 'bg-amber-400/25'
                   }`}
                 ></div>
-                <Image
-                  src={
-                    isDark
-                      ? '/alterna.png' // Si es alterna, muestra alterna.png
-                      : isLight
-                      ? '/camiseta-alianza-lima.png' // Si es titular, muestra la original
-                      : '/retro.png' // Si es retro, muestra la del 125
-                  }
-                  alt="Camiseta Alianza Lima"
-                  width={600}
-                  height={600}
-                  className="object-contain drop-shadow-2xl z-10 transition-opacity duration-500"
-                  priority
-                />
+                <CamisetaInteractiva />
               </motion.div>
             </div>
           </div>
 
           {/* INDICADOR DE SCROLL */}
           <motion.div
+            aria-hidden
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, y: [0, 10, 0] }}
             transition={{ duration: 2, repeat: Infinity, delay: 1 }}
@@ -176,6 +127,9 @@ export default function Home() {
             ========================================= */}
         <CarruselMurales />
 
+        {/* WOW: cinta de años de títulos movida por el scroll (CSS scroll-driven) */}
+        <CintaTitulos />
+
         {/* SECCIÓN 2: CONTADOR DE TÍTULOS */}
         <ContadorTitulos />
 
@@ -190,11 +144,8 @@ export default function Home() {
 
         {/* SECCIÓN 6: PARALLAX DEL ESCUDO */}
         <EscudoParallax />
-      </main>
-
-      {/* El pie de página */}
-      <Footer />
-      <SelectorCamisetas />
+        {/* PUERTAS A LAS OTRAS PÁGINAS */}
+        <ExplorarAliancismo />
     </>
   );
 }

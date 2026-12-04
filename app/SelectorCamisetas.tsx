@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useTheme, type Theme } from './context/ThemeContext';
+import { useTheme, origenDe, type Theme } from './context/ThemeContext';
 
 const camisetas: { id: Theme; nombre: string; detalle: string; img: string; swatch: string }[] = [
   {
@@ -51,7 +51,7 @@ export default function SelectorCamisetas() {
           onClick={() => setAbiertoMovil((prev) => !prev)}
           aria-expanded={abiertoMovil}
           aria-label={`Camiseta actual: ${actual.nombre}. Toca para cambiar`}
-          className="relative z-10 h-11 w-11 rounded-full bg-[#06122E]/40 p-0.5 shadow-[0_8px_20px_rgba(0,0,0,0.35)] ring-2 ring-[#D4AF37] backdrop-blur-md focus:outline-none"
+          className="relative z-10 h-11 w-11 rounded-full bg-[#06122E]/40 p-0.5 shadow-[0_8px_20px_rgba(0,0,0,0.35)] ring-2 ring-[#D4AF37] backdrop-blur-md focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#06122E]"
         >
           <span
             className="relative block h-full w-full overflow-hidden rounded-full"
@@ -93,8 +93,8 @@ export default function SelectorCamisetas() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.05 }}
                   whileTap={{ scale: 0.9 }}
-                  onClick={() => {
-                    setTheme(c.id);
+                  onClick={(e) => {
+                    setTheme(c.id, origenDe(e.currentTarget));
                     setAbiertoMovil(false);
                   }}
                   className="relative h-9 w-9 rounded-full border border-white/25 transition-transform hover:scale-105"
@@ -176,8 +176,8 @@ export default function SelectorCamisetas() {
                       aria-checked={activa}
                       aria-label={`${c.nombre} (${c.detalle})`}
                       title={`${c.nombre} · ${c.detalle}`}
-                      onClick={() => setTheme(c.id)}
-                      className={`relative h-11 w-11 rounded-full transition-all duration-300 focus:outline-none ${
+                      onClick={(e) => setTheme(c.id, origenDe(e.currentTarget))}
+                      className={`relative h-11 w-11 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#06122E] ${
                         activa ? 'scale-105' : 'opacity-75 hover:scale-105 hover:opacity-100'
                       }`}
                     >

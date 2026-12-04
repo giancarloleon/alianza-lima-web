@@ -237,3 +237,89 @@ html {
     animation: none;
   }
 }
+
+/* =====================================================================
+   ACCESIBILIDAD Y NAVEGACIÓN (PLAN Fase 2-3)
+   ===================================================================== */
+
+/* Foco visible coherente en toda la web (solo teclado). */
+:where(a, button, [role="button"], [role="tab"], [role="radio"], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-n);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+:where(.bg-paper, .bg-paper-card) :where(a, button, [role="tab"], [tabindex]):focus-visible {
+  outline-color: var(--accent-p);
+}
+main:focus {
+  outline: none;
+}
+
+/* Las anclas no quedan tapadas por el header fijo. */
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+/* =====================================================================
+   CAMBIO DE CAMISETA CON VIEW TRANSITIONS API
+   La animación (círculo que se expande desde el clic) la lanza
+   ThemeContext con element.animate(); aquí se apaga el fundido por defecto.
+   ===================================================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* =====================================================================
+   CINTA DE TÍTULOS: CSS Scroll-Driven Animations
+   ===================================================================== */
+@keyframes cinta-izq {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes cinta-der {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+/* Respaldo: bucle continuo por tiempo */
+.cinta-izq { animation: cinta-izq 60s linear infinite; }
+.cinta-der { animation: cinta-der 60s linear infinite; }
+
+/* Navegadores modernos: el avance lo marca el scroll de la página */
+@supports (animation-timeline: view()) {
+  .cinta-escena {
+    view-timeline-name: --cinta;
+  }
+  .cinta-izq,
+  .cinta-der {
+    animation-duration: auto;
+    animation-iteration-count: 1;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: --cinta;
+    animation-range: entry 0% exit 100%;
+  }
+  /* recorrido más corto que el bucle: se mueve a un ritmo cercano al scroll */
+  .cinta-izq { animation-name: cinta-scroll-izq; }
+  .cinta-der { animation-name: cinta-scroll-der; }
+}
+@keyframes cinta-scroll-izq {
+  from { transform: translateX(-4%); }
+  to { transform: translateX(-24%); }
+}
+@keyframes cinta-scroll-der {
+  from { transform: translateX(-24%); }
+  to { transform: translateX(-4%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinta-izq,
+  .cinta-der {
+    animation: none;
+  }
+}

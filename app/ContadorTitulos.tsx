@@ -7,9 +7,10 @@ import { useContador } from './useContador';
 import {
   ANIOS_HISTORIA,
   FUNDACION,
+  HISTORIA_1934,
   PRIMER_TITULO,
   TITULOS_AMATEUR,
-  TITULOS_OFICIALES,
+  TITULOS_NACIONALES,
   TITULOS_PROFESIONAL,
   ULTIMO_TITULO,
 } from './datos/club';
@@ -32,7 +33,7 @@ export default function ContadorTitulos() {
   const visible = useInView(ref, { once: true, margin: '-100px' });
 
   const { titulosClub, totalClub, amateurClub } = useMemo(() => {
-    const base: number[] = Array.from(TITULOS_OFICIALES);
+    const base: number[] = Array.from(TITULOS_NACIONALES);
     const yaIncluye1934 = base.includes(1934);
     const lista = yaIncluye1934 ? base : [...base, 1934];
     lista.sort((a, b) => a - b);
@@ -257,6 +258,53 @@ export default function ContadorTitulos() {
               <p className="mt-1.5 text-sm font-medium text-paper-ink sm:text-base">
                 El título de <strong className="font-bold text-accent-p">1934</strong> fue, es y siempre será del club.
               </p>
+
+              <details className="group mt-4 text-left">
+                <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-accent-p/30 px-4 py-1.5 text-sm font-semibold text-accent-p transition-colors hover:bg-accent-p/10 [&::-webkit-details-marker]:hidden">
+                  ¿Cómo se ganó el título de 1934?
+                  <span aria-hidden className="transition-transform duration-300 group-open:rotate-180">▾</span>
+                </summary>
+
+                <div className="mt-5 space-y-3 text-sm leading-relaxed text-paper-ink sm:text-base">
+                  {HISTORIA_1934.parrafos.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                </div>
+
+                <div className="mt-5 overflow-x-auto">
+                  <table className="w-full min-w-[420px] border-collapse text-sm">
+                    <caption className="mb-2 text-left text-xs font-semibold uppercase tracking-[0.2em] text-paper-muted">
+                      Tabla final 1934 · primer equipo + reserva ÷ 4
+                    </caption>
+                    <thead>
+                      <tr className="border-b border-paper-line text-left text-xs uppercase tracking-wider text-paper-muted">
+                        <th scope="col" className="py-2 pr-3 font-semibold">Club</th>
+                        <th scope="col" className="px-3 py-2 text-right font-semibold">Primer equipo</th>
+                        <th scope="col" className="px-3 py-2 text-right font-semibold">Reserva</th>
+                        <th scope="col" className="px-3 py-2 text-right font-semibold">¼ reserva</th>
+                        <th scope="col" className="py-2 pl-3 text-right font-semibold">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {HISTORIA_1934.tabla.map((f, i) => (
+                        <tr
+                          key={f.club}
+                          className={`border-b border-paper-line ${i === 0 ? 'font-bold text-accent-p' : 'text-paper-muted'}`}
+                        >
+                          <th scope="row" className="py-2.5 pr-3 text-left">
+                            {i === 0 && <IconoCorona className="mr-1.5 inline h-3.5 w-3.5 text-amber-500" />}
+                            {f.club}
+                          </th>
+                          <td className="px-3 py-2.5 text-right tabular-nums">{f.primerEquipo}</td>
+                          <td className="px-3 py-2.5 text-right tabular-nums">{f.reserva}</td>
+                          <td className="px-3 py-2.5 text-right tabular-nums">{(f.reserva / 4).toLocaleString('es-PE')}</td>
+                          <td className="py-2.5 pl-3 text-right font-display text-xl font-extrabold tabular-nums">{f.total}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </div>
           </motion.div>
         </div>

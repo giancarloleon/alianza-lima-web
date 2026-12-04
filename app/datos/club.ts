@@ -5,7 +5,7 @@
 //
 // Datos contrastados con: El Peruano, RPP, Andina, Correo, La República,
 // Expreso, Depor, Futbolperuano.com, Wikipedia y StadiumDB.
-// Para actualizar el palmarés basta con añadir el año a TITULOS_OFICIALES.
+// Para actualizar el palmarés basta con añadir el año a TITULOS_NACIONALES.
 // =====================================================================
 
 export const ANIO_ACTUAL = 2026; // fijo a propósito (evita new Date() con cacheComponents)
@@ -20,23 +20,42 @@ export const FUNDACION = {
 export const ANIOS_HISTORIA = ANIO_ACTUAL - FUNDACION.anio; // 125
 
 /**
- * Campeonatos nacionales OFICIALES (Federación Peruana de Fútbol).
- * El club reivindica además 1934 (tetracampeonato 1931-1934), pero ese
- * título no está reconocido oficialmente: se menciona aparte.
+ * Campeonatos nacionales de Alianza Lima, incluido 1934: el título que
+ * completó el tetracampeonato 1931-1934 (ver HISTORIA_1934).
  */
-export const TITULOS_OFICIALES: readonly number[] = [
-  1918, 1919, 1927, 1928, 1931, 1932, 1933, 1948, 1952, 1954, 1955, 1962, 1963,
+export const TITULOS_NACIONALES: readonly number[] = [
+  1918, 1919, 1927, 1928, 1931, 1932, 1933, 1934, 1948, 1952, 1954, 1955, 1962, 1963,
   1965, 1975, 1977, 1978, 1997, 2001, 2003, 2004, 2006, 2017, 2021, 2022,
 ];
 
-export const TOTAL_TITULOS = TITULOS_OFICIALES.length; // 25
-export const TITULOS_AMATEUR = TITULOS_OFICIALES.filter((a) => a <= 1950).length; // 8
+export const TOTAL_TITULOS = TITULOS_NACIONALES.length; // 26
+export const TITULOS_AMATEUR = TITULOS_NACIONALES.filter((a) => a <= 1950).length; // 9
 export const TITULOS_PROFESIONAL = TOTAL_TITULOS - TITULOS_AMATEUR; // 17
-export const PRIMER_TITULO = TITULOS_OFICIALES[0]; // 1918
-export const ULTIMO_TITULO = TITULOS_OFICIALES[TITULOS_OFICIALES.length - 1]; // 2022
+export const PRIMER_TITULO = TITULOS_NACIONALES[0]; // 1918
+export const ULTIMO_TITULO = TITULOS_NACIONALES[TITULOS_NACIONALES.length - 1]; // 2022
 
 export const NOTA_1934 =
-  'Cifra oficial de la FPF. El club sostiene que también ganó 1934 (único tetracampeón: 1931-1934); la federación no lo reconoce.';
+  'Alianza Lima es el único tetracampeón del fútbol peruano (1931, 1932, 1933 y 1934). El título de 1934 lo selló su reserva: con su campeonato sumó el cuarto de punto que decidió la tabla.';
+
+/**
+ * Cómo se ganó el título de 1934.
+ * Fuentes: Boletín N.° 161 de la Liga de Lima (tablas finales), El Comercio
+ * («Alianza Lima tetracampeones: una completa investigación»), La República,
+ * Perú21, Libero, De Chalaca.
+ */
+export const HISTORIA_1934 = {
+  titulo: 'Así se ganó el título de 1934',
+  parrafos: [
+    'En 1934 el campeonato de Primera División de la Liga de Lima no se definía solo con el primer equipo: a sus puntos se sumaba un cuarto de los puntos que obtenía la reserva.',
+    'El 18 de noviembre de 1934, en la última fecha, Alianza venció 2-1 a Universitario. Su reserva también le ganó a la U (2-0) y se coronó campeona del torneo de reservas con 23 puntos contra 22.',
+    'Ese cuarto de punto de la reserva decidió la tabla: Alianza terminó con 26¾ y Universitario con 26½. La Liga de Lima publicó las tablas finales en su Boletín N.° 161 y proclamó campeón a Alianza Lima: el único tetracampeón del fútbol peruano.',
+  ],
+  // Puntaje final = primer equipo + reserva ÷ 4
+  tabla: [
+    { club: 'Alianza Lima', primerEquipo: 21, reserva: 23, total: '26¾' },
+    { club: 'Universitario', primerEquipo: 21, reserva: 22, total: '26½' },
+  ],
+} as const;
 
 export const ESTADIO = {
   nombre: 'Estadio Alejandro Villanueva',
@@ -110,18 +129,18 @@ export const HITOS: Hito[] = [
   },
   {
     id: 'rodillo-negro',
-    anio: '1931–1935',
-    titulo: 'El Rodillo Negro y el primer tricampeonato',
+    anio: '1931–1934',
+    titulo: 'El Rodillo Negro y el tetracampeonato',
     etiqueta: 'Gloria',
     resumen:
-      'Tres títulos seguidos (1931, 1932 y 1933) con Villanueva, Valdivieso y Lavalle. La gira por Chile de 1935 consagró el apodo.',
+      'Cuatro títulos seguidos (1931, 1932, 1933 y 1934) con Villanueva, Valdivieso y Lavalle. La gira por Chile de 1935 consagró el apodo.',
     detalle: [
-      'Entre 1931 y 1933 Alianza ganó tres campeonatos consecutivos: el primer tricampeonato del fútbol peruano.',
+      'Entre 1931 y 1934 Alianza ganó cuatro campeonatos consecutivos: el primer tetracampeonato del fútbol peruano.',
       'Aquella generación giró en torno a Alejandro Villanueva, el arquero Juan Valdivieso y el delantero José María Lavalle.',
+      'El título de 1934 lo selló la reserva: su campeonato sumó el cuarto de punto que dejó a Alianza con 26¾ frente a los 26½ de Universitario. La Liga de Lima lo proclamó campeón en su Boletín N.° 161.',
       'En noviembre de 1935 la gira por Chile —seis victorias y un empate— le dio al equipo el apelativo de «Rodillo Negro».',
-      'El club sostiene que 1934 fue su cuarto título consecutivo; la federación no lo reconoce y esa disputa sigue abierta.',
     ],
-    dato: { valor: '3', etiqueta: 'Títulos seguidos (1931-33)' },
+    dato: { valor: '4', etiqueta: 'Títulos seguidos (1931-34)' },
   },
   {
     id: 'matute',
@@ -208,12 +227,12 @@ export const HITOS: Hito[] = [
     anio: '2021–2022',
     titulo: 'El bicampeonato',
     etiqueta: 'Gloria',
-    resumen: 'Campeón de la Liga 1 en 2021 y 2022: el club llega a 25 títulos nacionales oficiales.',
+    resumen: `Campeón de la Liga 1 en 2021 y 2022: el club llega a ${TOTAL_TITULOS} títulos nacionales.`,
     detalle: [
       'Alianza ganó la Liga 1 en 2021 —superando a Sporting Cristal en la final— y repitió en 2022.',
-      'Con el título de 2022 alcanzó los 25 campeonatos nacionales oficiales.',
+      `Con el título de 2022 alcanzó los ${TOTAL_TITULOS} campeonatos nacionales, contando el de 1934 del tetracampeonato.`,
     ],
-    dato: { valor: '25', etiqueta: 'Títulos nacionales oficiales' },
+    dato: { valor: String(TOTAL_TITULOS), etiqueta: 'Títulos nacionales' },
   },
   {
     id: 'ciento-veinticinco',
@@ -382,3 +401,41 @@ export const LEYENDAS_RESPALDO = BIOGRAFIAS.map((b, i) => ({
   descripcion: b.parrafos[0],
   imagen_url: '',
 }));
+
+/* ---------------------------------------------------------------------
+   TRAGEDIA DEL FOKKER (página /fokker)
+   Fuentes: El Comercio, La República, Expreso, Perú21, Panamericana,
+   Wikipedia («1987 Alianza Lima plane crash»). La lista de los 16 futbolistas
+   coincide en todas ellas.
+   --------------------------------------------------------------------- */
+export const FOKKER = {
+  fecha: '8 de diciembre de 1987',
+  anio: 1987,
+  avion: 'Fokker F-27 de la Marina de Guerra del Perú',
+  origen: 'Pucallpa',
+  lugar: 'mar de Ventanilla, Callao',
+  fallecidosTotal: 43,
+  jugadoresFallecidos: 16,
+  sobreviviente: 'el piloto Ediberto Villar',
+  entrenador: 'Marcos Calderón',
+} as const;
+
+/** Los 16 potrillos. `foto` = /fokker/<clave>.jpg (las imágenes las agrega el equipo). */
+export const POTRILLOS: { clave: string; nombre: string }[] = [
+  { clave: 'bustamante', nombre: 'Carlos Bustamante' },
+  { clave: 'casanova', nombre: 'José Casanova' },
+  { clave: 'cavero', nombre: 'Milton Cavero' },
+  { clave: 'chamochumbi', nombre: 'Aldo Chamochumbi' },
+  { clave: 'escobar', nombre: 'Luis Antonio Escobar' },
+  { clave: 'farfan', nombre: 'Tomás Farfán' },
+  { clave: 'garreton', nombre: 'Ignacio Garretón' },
+  { clave: 'gonzalez-ganoza', nombre: 'José González Ganoza' },
+  { clave: 'leon', nombre: 'William León' },
+  { clave: 'mendoza', nombre: 'José Mendoza' },
+  { clave: 'pena', nombre: 'Gino Peña' },
+  { clave: 'reyes', nombre: 'Daniel Reyes' },
+  { clave: 'sussoni', nombre: 'César Sussoni' },
+  { clave: 'tejada', nombre: 'Braulio Tejada' },
+  { clave: 'tomassini', nombre: 'Alfredo Tomassini' },
+  { clave: 'watson', nombre: 'Johnny Watson' },
+];
