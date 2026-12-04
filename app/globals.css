@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+/* =====================================================================
+   PALETAS POR CAMISETA
+   Se activan con <html data-theme="..."> (lo sincroniza ThemeContext).
+   light = Principal (blanquiazul) · dark = Alterna · third = Tercera
+   "paper" = secciones claras · "night" = secciones oscuras
+   "-p" = acento para usar sobre paper · "-n" = acento para usar sobre night
+   ===================================================================== */
+
+/* ALTERNA (tema por defecto, igual que ThemeContext) */
+:root,
+[data-theme="dark"] {
+  --paper: #ffffff;
+  --paper-ink: #0b132b;
+  --paper-muted: #475569;
+  --paper-line: rgba(11, 19, 43, 0.12);
+  --paper-card: #f4f7fc;
+
+  --night: #0b132b;
+  --night-deep: #060b1d;
+  --night-ink: #ffffff;
+  --night-muted: #a9b4cc;
+  --night-line: rgba(255, 255, 255, 0.14);
+  --night-card: rgba(255, 255, 255, 0.06);
+
+  --accent-p: #1d4ed8;
+  --accent-n: #6f9bff;
+  --sec-p: #64748b; /* plata */
+  --sec-n: #d5dceb;
+  --on-accent: #ffffff;
+  --glow: 111, 155, 255;
+}
+
+/* PRINCIPAL: azul marino, blanco, azul rey y dorado */
+[data-theme="light"] {
+  --paper: #ffffff;
+  --paper-ink: #0b132b;
+  --paper-muted: #475569;
+  --paper-line: rgba(11, 19, 43, 0.12);
+  --paper-card: #f5f7fb;
+
+  --night: #0b132b;
+  --night-deep: #050914;
+  --night-ink: #ffffff;
+  --night-muted: #a9b4cc;
+  --night-line: rgba(255, 255, 255, 0.14);
+  --night-card: rgba(255, 255, 255, 0.06);
+
+  --accent-p: #1e3fcc; /* azul rey */
+  --accent-n: #5e85ff;
+  --sec-p: #8a6a12; /* dorado oscuro (legible sobre blanco) */
+  --sec-n: #e2bd58; /* dorado */
+  --on-accent: #ffffff;
+  --glow: 94, 133, 255;
+}
+
+/* TERCERA: negro y dorado, con papel crema */
+[data-theme="third"] {
+  --paper: #f3eddc;
+  --paper-ink: #14110a;
+  --paper-muted: #5b5340;
+  --paper-line: rgba(20, 17, 10, 0.15);
+  --paper-card: #fbf7ea;
+
+  --night: #0c0c10;
+  --night-deep: #050507;
+  --night-ink: #f7f1df;
+  --night-muted: #b5ae9a;
+  --night-line: rgba(212, 175, 55, 0.24);
+  --night-card: rgba(212, 175, 55, 0.07);
+
+  --accent-p: #7a5c0b;
+  --accent-n: #e0b93f;
+  --sec-p: #3b3426;
+  --sec-n: #f7f1df;
+  --on-accent: #ffffff;
+  --glow: 224, 185, 63;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-barlow), "Arial Narrow", Arial, sans-serif;
+  --font-body: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-muted: var(--paper-muted);
+  --color-paper-line: var(--paper-line);
+  --color-paper-card: var(--paper-card);
+  --color-night: var(--night);
+  --color-night-deep: var(--night-deep);
+  --color-night-ink: var(--night-ink);
+  --color-night-muted: var(--night-muted);
+  --color-night-line: var(--night-line);
+  --color-night-card: var(--night-card);
+  --color-accent-p: var(--accent-p);
+  --color-accent-n: var(--accent-n);
+  --color-sec-p: var(--sec-p);
+  --color-sec-n: var(--sec-n);
+  --color-on-accent: var(--on-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+/* Se mantiene igual para no alterar Header ni Hero */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* =====================================================================
+   UTILIDADES PROPIAS (en @layer components para que las clases de
+   Tailwind, como hover:, puedan sobrescribirlas)
+   ===================================================================== */
+@layer components {
+  /* Cristal sobre secciones oscuras */
+  .vidrio-noche {
+    background: var(--night-card);
+    border: 1px solid var(--night-line);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  /* Cristal sobre secciones claras */
+  .vidrio-papel {
+    background: color-mix(in srgb, var(--paper-card) 78%, transparent);
+    border: 1px solid var(--paper-line);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  /* Textura de tela (ruido fino) */
+  .textura-ruido {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    background-size: 160px 160px;
+  }
+
+  /* Texto solo con contorno. Color con: [--contorno:var(--night-line)] */
+  .texto-contorno {
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1.5px var(--contorno, currentColor);
+  }
+}
+
+/* =====================================================================
+   EFECTOS WOW (borde luminoso, parpadeos)
+   ===================================================================== */
+@property --ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes giro-borde {
+  to {
+    --ang: 360deg;
+  }
+}
+
+@keyframes titilar {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@layer components {
+  /* Borde luminoso que gira al pasar el cursor.
+     Colores: [--bl-1:var(--accent-n)] [--bl-2:var(--sec-n)] */
+  .borde-luminoso {
+    position: relative;
+  }
+  .borde-luminoso::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    background: conic-gradient(
+      from var(--ang, 0deg),
+      transparent 0 55%,
+      var(--bl-1, var(--accent-n)) 78%,
+      var(--bl-2, var(--sec-n)) 90%,
+      transparent 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .borde-luminoso:hover::before,
+  .borde-luminoso:focus-within::before {
+    opacity: 1;
+    animation: giro-borde 4s linear infinite;
+  }
+
+  .anim-titilar {
+    animation: titilar 3.2s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-titilar,
+  .borde-luminoso:hover::before,
+  .borde-luminoso:focus-within::before {
+    animation: none;
+  }
+}
