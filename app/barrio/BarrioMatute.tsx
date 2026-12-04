@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
-import { Fragment, useState, type CSSProperties } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { Fragment, useRef, useState, type CSSProperties } from 'react';
 import { CANTICOS, ORDEN_RECORRIDO, SALAS, muralPorId, type Pieza, type Sala } from '../datos/barrio';
 import LinternaHero, { Corona } from './LinternaHero';
 import VisorMural from './VisorMural';
@@ -10,6 +10,7 @@ import TribunaCanta from './TribunaCanta';
 import { CLASE_FUENTE } from './fuentes';
 import { css } from './estilos';
 import { VistaMural } from './murales';
+import { useTactil } from './useTactil';
 
 const conSala = (color: string) => ({ ['--sala' as string]: color }) as CSSProperties;
 
@@ -130,15 +131,22 @@ function TarjetaMural({
 }) {
   const reducir = useReducedMotion();
   const [encima, setEncima] = useState(false);
+  const tactil = useTactil();
+  // Un solo detector, en la figura (que no está recortada): avisa al rodillo y al dibujo.
+  const ref = useRef<HTMLElement>(null);
+  const visto = useInView(ref, { once: true, margin: '-60px' });
+  // En pantallas táctiles no hay cursor: el mural se mueve mientras está bien a la vista.
+  const centrado = useInView(ref, { amount: 0.6 });
+  const enMovimiento = encima || (tactil && centrado);
   const m = muralPorId(pieza.id);
   const vertical = m.alto > m.ancho;
   const numero = String(ORDEN_RECORRIDO.indexOf(m.id) + 1).padStart(2, '0');
 
   return (
     <motion.figure
+      ref={ref}
       initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
+      animate={visto ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className={`${vertical ? 'sm:col-span-1' : 'sm:col-span-2'} ${pieza.columnas}`}
     >
@@ -156,14 +164,14 @@ function TarjetaMural({
         <motion.span
           className="absolute inset-0 block"
           initial={reducir ? false : { clipPath: 'inset(0 100% 0 0)' }}
-          whileInView={{ clipPath: 'inset(0 0% 0 0)' }}
-          viewport={{ once: true, margin: '-60px' }}
+          animate={visto ? { clipPath: 'inset(0 0% 0 0)' } : undefined}
           transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1], delay: 0.1 }}
         >
           <VistaMural
             mural={m}
             animar
-            moverse={encima}
+            pintado={visto}
+            moverse={enMovimiento}
             className={`transition-transform duration-[900ms] ease-out group-hover:scale-[1.04] ${pieza.foco ?? ''}`}
           />
         </motion.span>
@@ -175,7 +183,7 @@ function TarjetaMural({
           N.º {numero}
         </span>
         <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-sm bg-black/60 px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.25em] text-white/80 backdrop-blur">
-          <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${encima ? 'animate-pulse bg-[#ef4444]' : 'bg-white/40'}`} />
+          <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${enMovimiento ? 'animate-pulse bg-[#ef4444]' : 'bg-white/40'}`} />
           Animado
         </span>
         <span

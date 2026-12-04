@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentFeedback: true,
+    // El CSS va dentro del HTML: no hay una petición que bloquee el primer pintado
+    // (PageSpeed: «Solicitudes que bloquean el renderizado», ~600 ms en móvil).
+    inlineCss: true,
   },
   cacheComponents: true,
   partialPrefetching: true,

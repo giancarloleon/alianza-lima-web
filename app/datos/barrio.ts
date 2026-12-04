@@ -168,7 +168,7 @@ export const SALAS: Sala[] = [
     color: '#9cc3ff',
     piezas: [
       { tipo: 'mural', id: 'primero-buenos-amigos', columnas: 'lg:col-span-4', aspecto: 'aspect-[10/7]' },
-      { tipo: 'cita', texto: 'Primero buenos amigos,', firma: 'Pintado en la fachada', columnas: 'lg:col-span-2' },
+      { tipo: 'cita', texto: 'Después a darle al balón', firma: 'Pintado en la fachada', columnas: 'lg:col-span-2' },
     ],
   },
   {
@@ -264,7 +264,7 @@ export const CANTICOS: Cantico[] = [
   { id: 'locos', versos: ['Dicen que estamos locos', 'de la cabeza'], fuerte: ['locos', 'cabeza'] },
   {
     id: 'pasion',
-    versos: ['Alianza Lima es la pasión,', 'es la alegría que le da', 'a mi corazón'],
+    versos: ['Alianza Lima es la pasión,', 'Alianza es la alegría de mi corazón'],
     fuerte: ['pasión,', 'alegría', 'corazón'],
   },
   { id: 'delincuente', versos: ['Delincuente me dicen'], fuerte: ['Delincuente'] },

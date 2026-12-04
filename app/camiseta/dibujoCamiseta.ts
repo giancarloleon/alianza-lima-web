@@ -1,6 +1,8 @@
 // Dibujo en <canvas> de la espalda de la camiseta con nombre y número.
-// Todo es procedural; si existe /camisetas/espalda-<modelo>.png se usa esa
-// imagen como tela (las fotos reales las agrega el equipo).
+// Si existe /camisetas/espalda-<modelo>.webp (foto real con fondo transparente,
+// 960x1130) se usa tal cual; si no, la espalda se dibuja de forma procedural.
+// Con foto real, el nombre y el parche se acomodan para no tapar a los
+// patrocinadores (arriba hasta y≈300, abajo desde y≈1000 en el lienzo).
 
 export type Modelo = 'principal' | 'alterna' | 'tercera';
 
@@ -130,6 +132,33 @@ function textoEnArco(
   });
 }
 
+/** Puños, cuello y pliegues de la espalda dibujada (no se usan con foto real). */
+function acabados(ctx: CanvasRenderingContext2D, o: Opciones) {
+  // Puños y cuello
+  ctx.strokeStyle = o.modelo === 'tercera' ? DORADO : MARINO;
+  ctx.lineWidth = 26;
+  ctx.beginPath();
+  ctx.moveTo(95, 440);
+  ctx.lineTo(200, 520);
+  ctx.moveTo(985, 440);
+  ctx.lineTo(880, 520);
+  ctx.stroke();
+  ctx.lineWidth = 22;
+  ctx.beginPath();
+  ctx.moveTo(420, 190);
+  ctx.quadraticCurveTo(540, 225, 660, 190);
+  ctx.stroke();
+
+  // Sombreado de tela (pliegues suaves)
+  const pliegue = ctx.createLinearGradient(250, 0, 830, 0);
+  pliegue.addColorStop(0, 'rgba(0,0,0,0.22)');
+  pliegue.addColorStop(0.25, 'rgba(0,0,0,0)');
+  pliegue.addColorStop(0.75, 'rgba(0,0,0,0)');
+  pliegue.addColorStop(1, 'rgba(0,0,0,0.22)');
+  ctx.fillStyle = pliegue;
+  ctx.fillRect(0, 0, ANCHO, ALTO);
+}
+
 export function dibujar(canvas: HTMLCanvasElement, o: Opciones) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -162,49 +191,38 @@ export function dibujar(canvas: HTMLCanvasElement, o: Opciones) {
   }
 
   // --- Camiseta ---
-  const forma = silueta();
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.55)';
-  ctx.shadowBlur = 60;
-  ctx.shadowOffsetY = 30;
-  ctx.fillStyle = '#000';
-  ctx.fill(forma);
-  ctx.restore();
+  const real = !!o.telaReal;
+  if (real) {
+    // Foto real: su propia forma, con sombra; sin silueta, ribetes ni pliegues dibujados
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 60;
+    ctx.shadowOffsetY = 30;
+    ctx.drawImage(o.telaReal!, 60, 150, 960, 1130);
+    ctx.restore();
+    ctx.save();
+  } else {
+    const forma = silueta();
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 60;
+    ctx.shadowOffsetY = 30;
+    ctx.fillStyle = '#000';
+    ctx.fill(forma);
+    ctx.restore();
 
-  ctx.save();
-  ctx.clip(forma);
-  tela(ctx, o);
+    ctx.save();
+    ctx.clip(forma);
+    tela(ctx, o);
+    acabados(ctx, o);
+  }
 
   const c = colores(o.modelo);
-
-  // Puños y cuello
-  ctx.strokeStyle = o.modelo === 'tercera' ? DORADO : MARINO;
-  ctx.lineWidth = 26;
-  ctx.beginPath();
-  ctx.moveTo(95, 440);
-  ctx.lineTo(200, 520);
-  ctx.moveTo(985, 440);
-  ctx.lineTo(880, 520);
-  ctx.stroke();
-  ctx.lineWidth = 22;
-  ctx.beginPath();
-  ctx.moveTo(420, 190);
-  ctx.quadraticCurveTo(540, 225, 660, 190);
-  ctx.stroke();
-
-  // Sombreado de tela (pliegues suaves)
-  const pliegue = ctx.createLinearGradient(250, 0, 830, 0);
-  pliegue.addColorStop(0, 'rgba(0,0,0,0.22)');
-  pliegue.addColorStop(0.25, 'rgba(0,0,0,0)');
-  pliegue.addColorStop(0.75, 'rgba(0,0,0,0)');
-  pliegue.addColorStop(1, 'rgba(0,0,0,0.22)');
-  ctx.fillStyle = pliegue;
-  ctx.fillRect(0, 0, ANCHO, ALTO);
 
   // --- Nombre ---
   const nombre = o.nombre.trim().toUpperCase() || 'TU NOMBRE';
   const tamNombre = nombre.length > 9 ? 78 : 92;
-  textoEnArco(ctx, nombre, 540, 1720, 1340, tamNombre, o.fuente, c.relleno, c.borde);
+  textoEnArco(ctx, nombre, 540, real ? 1765 : 1720, 1340, tamNombre, o.fuente, c.relleno, c.borde);
 
   // --- Número ---
   const numero = o.numero || '10';
@@ -226,7 +244,7 @@ export function dibujar(canvas: HTMLCanvasElement, o: Opciones) {
   // --- Parche 125 años ---
   if (o.parche125) {
     ctx.save();
-    ctx.translate(540, 1080);
+    ctx.translate(540, real ? 935 : 1080);
     ctx.fillStyle = '#0c0c10';
     ctx.strokeStyle = DORADO;
     ctx.lineWidth = 5;

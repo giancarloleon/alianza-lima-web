@@ -21,6 +21,12 @@ export type PropsMural = {
   className?: string;
   /** false: ya pintado, se queda quieto (las animaciones en bucle vuelven al reposo). */
   moverse?: boolean;
+  /**
+   * Si se pasa, el contenedor decide cuándo pintarlo (true = pintar). Si no,
+   * se pinta solo al entrar en pantalla. Las tarjetas lo pasan porque su
+   * recorte de rodillo impide que el SVG detecte por sí mismo que es visible.
+   */
+  pintado?: boolean;
 };
 
 export const FUENTE = {
@@ -58,6 +64,7 @@ export function Lienzo({
   ajuste = 'cubrir',
   className = '',
   moverse = true,
+  pintado,
   children,
 }: PropsMural & { ancho: number; alto: number; fondo: string; titulo: string; children: ReactNode }) {
   const reducir = useReducedMotion();
@@ -74,8 +81,8 @@ export function Lienzo({
         aria-label={titulo}
         className={`block h-full w-full ${className}`}
         initial={pintar ? 'oculto' : false}
-        animate={pintar ? undefined : 'visible'}
-        whileInView={pintar ? 'visible' : undefined}
+        animate={!pintar ? 'visible' : pintado === undefined ? undefined : pintado ? 'visible' : 'oculto'}
+        whileInView={pintar && pintado === undefined ? 'visible' : undefined}
         viewport={{ once: true, amount: 0.25 }}
       >
         <defs>

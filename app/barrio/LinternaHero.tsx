@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
 import { css } from './estilos';
@@ -19,30 +18,44 @@ export const FILAS = [
   ['cultura-popular', 'nene-10', 'senor-de-los-milagros', 'salida-la-caldera'],
   ['primero-buenos-amigos', 'la-fe-de-un-pueblo', 'poeta-de-la-zurda', 'salida-la-hinchada'],
 ];
+// Cada tira en 3 versiones: AVIF de escritorio (600 px de alto), y para
+// celular (360 px) en AVIF y WebP; el WebP de 600 px queda de respaldo.
 const TIRAS = [
-  { src: '/barrio/collage-1.webp', ancho: 4029, alto: 600, clase: css.fila1 },
-  { src: '/barrio/collage-2.webp', ancho: 4262, alto: 600, clase: css.fila2 },
+  { base: '/barrio/collage-1', ancho: 4029, alto: 600, clase: css.fila1 },
+  { base: '/barrio/collage-2', ancho: 4262, alto: 600, clase: css.fila2 },
 ];
+const CELULAR = '(max-width: 767px)';
 
-function Collage({ clase }: { clase: string }) {
+function Tira({ t, principal }: { t: (typeof TIRAS)[number]; principal: boolean }) {
+  return (
+    <picture className="h-full shrink-0">
+      <source media={CELULAR} type="image/avif" srcSet={`${t.base}-movil.avif`} />
+      <source media={CELULAR} type="image/webp" srcSet={`${t.base}-movil.webp`} />
+      <source type="image/avif" srcSet={`${t.base}.avif`} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- <picture> con versiones propias por pantalla y formato */}
+      <img
+        src={`${t.base}.webp`}
+        alt=""
+        width={t.ancho}
+        height={t.alto}
+        // la tira es el LCP de la página: solo la primera copia pide prioridad alta
+        fetchPriority={principal ? 'high' : 'low'}
+        decoding="async"
+        draggable={false}
+        className="h-full w-auto max-w-none select-none"
+      />
+    </picture>
+  );
+}
+
+function Collage({ clase, luz = false }: { clase: string; luz?: boolean }) {
   return (
     <div aria-hidden className={`absolute inset-[-12%] flex -rotate-[4deg] flex-col justify-center gap-3 ${clase}`}>
       {TIRAS.map((t) => (
-        <div key={t.src} className={`flex h-[44vh] min-h-[240px] w-max will-change-transform ${t.clase}`}>
+        <div key={t.base} className={`flex h-[44vh] min-h-[240px] w-max will-change-transform ${t.clase}`}>
           {/* dos vueltas para que el bucle no tenga corte */}
-          {[0, 1].map((k) => (
-            <Image
-              key={k}
-              src={t.src}
-              alt=""
-              width={t.ancho}
-              height={t.alto}
-              unoptimized
-              priority
-              draggable={false}
-              className="h-full w-auto max-w-none select-none"
-            />
-          ))}
+          <Tira t={t} principal={!luz} />
+          <Tira t={t} principal={false} />
         </div>
       ))}
     </div>
@@ -110,7 +123,7 @@ export default function LinternaHero() {
       className={`${css.linterna} relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#05060a] px-6 pt-32 pb-32`}
     >
       <Collage clase={css.capaOscura} />
-      <Collage clase={css.capaLuz} />
+      <Collage clase={css.capaLuz} luz />
       <div aria-hidden className={`pointer-events-none absolute inset-0 ${css.halo}`} />
       {/* viñeta para leer el título */}
       <div

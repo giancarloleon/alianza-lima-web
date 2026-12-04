@@ -62,12 +62,12 @@ export default function ArmaTuCamiseta() {
     setPuedeCompartir(typeof navigator.canShare === 'function');
   }, []);
 
-  // Fotos reales opcionales de la espalda: /camisetas/espalda-<modelo>.png
+  // Fotos reales opcionales de la espalda: /camisetas/espalda-<modelo>.webp
   useEffect(() => {
     MODELOS.forEach((m) => {
       const img = new window.Image();
       img.onload = () => setTelas((t) => ({ ...t, [m.id]: img }));
-      img.src = `/camisetas/espalda-${m.id}.png`;
+      img.src = `/camisetas/espalda-${m.id}.webp`;
     });
   }, []);
 

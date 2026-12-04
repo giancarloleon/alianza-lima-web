@@ -31,6 +31,7 @@ export function VistaMural({
   className = '',
   style,
   moverse,
+  pintado,
 }: {
   mural: MuralBarrio;
   animar?: boolean;
@@ -38,11 +39,12 @@ export function VistaMural({
   className?: string;
   style?: React.CSSProperties;
   moverse?: boolean;
+  pintado?: boolean;
 }) {
   const Dibujo = DIBUJOS[mural.id];
   return (
     <div className={`absolute inset-0 ${className}`} style={style}>
-      <Dibujo animar={animar} ajuste={ajuste} moverse={moverse} />
+      <Dibujo animar={animar} ajuste={ajuste} moverse={moverse} pintado={pintado} />
     </div>
   );
 }
