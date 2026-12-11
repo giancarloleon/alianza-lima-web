@@ -16,6 +16,7 @@ import {
 } from "framer-motion";
 
 import { MURALES, descripcionDe, type IdoloZona, type Mural } from "./datos/murales";
+import Image from "next/image";
 
 /** Zona tocable sobre un ídolo: botón real (teclado + lector de pantalla). */
 function ZonaIdolo({
@@ -50,18 +51,16 @@ function ZonaIdolo({
         if (activo && modo === "tap") onDesactivar();
         else onActivar();
       }}
-      className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-2xl cursor-pointer transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-        activo
+      className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-2xl cursor-pointer transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${activo
           ? "bg-white/5 ring-1 ring-amber-300/40 shadow-[0_0_35px_rgba(251,191,36,0.25)]"
           : "bg-transparent"
-      }`}
+        }`}
     >
       {/* Indicador de zona interactiva */}
       <span
         aria-hidden
-        className={`pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 transition-opacity duration-300 ${
-          activo ? "opacity-0" : "opacity-100"
-        }`}
+        className={`pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 transition-opacity duration-300 ${activo ? "opacity-0" : "opacity-100"
+          }`}
       >
         <span className="absolute inset-0 rounded-full bg-amber-300/60 animate-ping motion-reduce:animate-none" />
         <span className="relative grid h-6 w-6 place-items-center rounded-full border border-white/70 bg-black/40 text-[11px] font-bold text-white backdrop-blur-sm">
@@ -160,14 +159,17 @@ function PanelMural({
             scale 1.1 deja 5% de margen por lado; el parallax usa ±4%. */}
         <motion.div style={{ x: imgX, scale: 1.1 }} className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- pared a medida con parallax; tamaño calculado en JS */}
-          <img
+          <Image
             src={mural.imagen}
             alt={`Mural: ${mural.titulo}`}
-            loading={indice === 0 ? "eager" : "lazy"}
-            decoding="async"
+            fill
+            sizes="100vw"
+            priority={indice === 0}
+            quality={80}
             draggable={false}
-            className="h-full w-full object-cover"
+            className="object-cover object-center"
           />
+
           <div className="absolute inset-0 z-10" inert={!activoMural}>
             {mural.idolos.map((idolo) => (
               <ZonaIdolo
@@ -485,11 +487,10 @@ export default function CarruselMurales() {
                 className="grid h-8 min-w-8 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               >
                 <span
-                  className={`block h-2 rounded-full transition-all duration-300 sm:h-2.5 ${
-                    indiceActivo === index
+                  className={`block h-2 rounded-full transition-all duration-300 sm:h-2.5 ${indiceActivo === index
                       ? "w-7 bg-white shadow-[0_0_12px_rgba(255,255,255,0.95)] sm:w-10"
                       : "w-2 bg-white/35 hover:bg-white/75 sm:w-2.5"
-                  }`}
+                    }`}
                 />
               </button>
             ))}

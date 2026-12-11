@@ -18,6 +18,8 @@ import EscudoParallax from './EscudoParallax';
 import MuseoLeyendas from './MuseoLeyendas';
 import EstadioMatute from './EstadioMatute';
 import CarruselMurales from './CarruselMurales';
+import JugadaRecortada from "./componentes/JugadaRecortada";
+import JugadaRevivida from "./componentes/JugadaRevivida";
 
 export default function Home() {
   const { theme } = useTheme();
@@ -67,7 +69,6 @@ export default function Home() {
                   Más que un club, una pasión que se lleva en la sangre. Descubre la historia, los
                   ídolos y la gloria de {TOTAL_TITULOS} títulos nacionales del equipo más querido del Perú.
                 </p>
-
                 <div className="flex flex-wrap gap-3 sm:gap-4 mb-8">
                   <BotonMagnetico
                     href="#historia"
@@ -122,7 +123,13 @@ export default function Home() {
           </motion.div>
         </section>
 
-                {/* =========================================
+        {/* =========================================
+            SECCIÓN 1.5: LA JUGADA RECORTADA
+            ========================================= */}
+        <JugadaRecortada />
+       {/* <JugadaRevivida />*/ }
+
+        {/* =========================================
             SECCIÓN 1.5: CARRUSEL DE MURALES
             ========================================= */}
         <CarruselMurales />
